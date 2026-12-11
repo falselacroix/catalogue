@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>буше — Каталог кофейной продукции</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FDFBF8',
+              100: '#FAF7F2',
+              200: '#F2ECE1',
+              300: '#E5DDD0',
+              400: '#D4C5AE',
+            },
+            espresso: {
+              900: '#181516',
+              800: '#231F20',
+              700: '#383234',
+              600: '#6B625C',
+              500: '#8C827B',
+            },
+            caramel: {
+              400: '#DA9565',
+              500: '#C87D4B',
+              600: '#B06737',
+              100: '#F6E8DD',
+            },
+            matcha: {
+              600: '#55704A',
+              100: '#E9EFE6',
+            }
+          },
+          fontFamily: {
+            sans: ['Manrope', 'Inter', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+          },
+          boxShadow: {
+            'card': '0 4px 20px -2px rgba(35, 31, 32, 0.05)',
+            'card-hover': '0 16px 36px -8px rgba(35, 31, 32, 0.13)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #231F20;
+    }
+    .bg-grain {
+      background-image: radial-gradient(rgba(35, 31, 32, 0.035) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card-animate {
+      animation: fadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes spinIcon {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .animate-spin-sync {
+      animation: spinIcon 0.8s linear infinite;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+      article {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #D4C5AE !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream-100 bg-grain min-h-screen flex flex-col antialiased selection:bg-caramel-500 selection:text-white">
+
+  <!-- Уведомление (Toast) -->
+  <div id="toast" class="no-print fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm">
+    <div class="bg-espresso-800 text-cream-50 px-5 py-3.5 rounded-2xl shadow-xl flex items-start gap-3 border border-espresso-700">
+      <span id="toast-icon" class="w-6 h-6 rounded-full bg-caramel-500 flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">✓</span>
+      <div>
+        <p id="toast-title" class="text-sm font-semibold">Скопировано</p>
+        <p id="toast-sub" class="text-xs text-cream-300 mt-0.5 leading-relaxed">Описание скопировано в буфер обмена</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Минималистичная шапка бренда -->
+  <header class="no-print sticky top-0 z-30 bg-cream-100/95 backdrop-blur-md border-b border-cream-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <!-- Логотип и заголовок -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-espresso-800 text-cream-100 flex items-center justify-center font-serif text-2xl font-bold tracking-tight shadow-sm select-none shrink-0">
+              б.
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-espresso-800 leading-tight">
+                Каталог кофейной продукции <span class="font-serif italic font-semibold text-caramel-600 text-2xl sm:text-[26px]">буше</span>
+              </h1>
+              <p id="header-subtitle" class="text-xs text-espresso-600 mt-0.5">
+                Актуальная матрица продукции • 11 активных разделов
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:hidden bg-cream-200 px-3 py-1.5 rounded-xl text-xs font-bold text-espresso-800 shrink-0">
+            <span id="mobile-count">0</span> поз.
+          </div>
+        </div>
+
+        <!-- Строка поиска + Индикатор даты + Единственная кнопка обновления -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 lg:justify-end">
+          <div class="relative flex-1 lg:max-w-md">
+            <svg class="w-4 h-4 text-espresso-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Поиск по названию, стране, региону, разновидности, дескриптору..."
+              class="w-full pl-10 pr-9 py-2.5 bg-white border border-cream-300 rounded-2xl text-sm text-espresso-800 placeholder-espresso-500/80 focus:outline-none focus:border-caramel-500 focus:ring-2 focus:ring-caramel-500/20 transition-all shadow-sm"
+            />
+            <button
+              id="clear-search"
+              type="button"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-espresso-500 hover:text-espresso-800 p-1 text-xs"
+              title="Очистить поиск"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- Дата обновления + Кнопка синхронизации -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 bg-white border border-cream-300 rounded-2xl px-3.5 py-1.5 shadow-sm shrink-0">
+            <div class="flex items-center gap-2 text-xs font-medium text-espresso-600">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-caramel-400 shrink-0"></span>
+              <span id="sync-status-text">Обновлено: —</span>
+            </div>
+            <button
+              id="sync-btn"
+              type="button"
+              onclick="syncCatalogData(false)"
+              class="px-3.5 py-2 rounded-xl bg-espresso-800 hover:bg-caramel-600 disabled:opacity-60 text-cream-50 text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm shrink-0"
+            >
+              <span id="sync-icon" class="inline-block text-sm leading-none">↻</span>
+              <span id="sync-btn-label">Обновить данные</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вкладки-табы по всем видимым листам -->
+    <div class="bg-cream-50/95 border-t border-cream-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="sheet-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-2.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Аккуратная плашка диагностики (показывается только при ошибке ручного обновления) -->
+    <div id="sync-error-banner" class="no-print hidden mb-6 bg-amber-50 border border-amber-300 rounded-3xl p-4 sm:p-5 shadow-card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-amber-900 font-bold text-sm">
+            ⚠️ Не удалось загрузить свежие данные из таблицы
+          </div>
+          <p id="sync-error-reason" class="text-xs text-amber-800 leading-relaxed"></p>
+          <p class="text-xs text-amber-800/90 leading-relaxed">
+            Проверьте подключение к интернету или убедитесь, что в развёртывании Apps Script открыт доступ «Все». Загруженные ранее карточки сохранены.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="document.getElementById('sync-error-banner').classList.add('hidden')"
+          class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-amber-200/80 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition-colors shrink-0"
+        >
+          Скрыть
+        </button>
+      </div>
+    </div>
+
+    <!-- Информационная плашка активного раздела -->
+    <div class="mb-6 bg-white border border-cream-300 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="banner-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-caramel-100 text-caramel-600">
+            11 активных разделов
+          </span>
+          <span id="banner-subtitle" class="text-xs text-espresso-600">
+            Видимые листы таблицы «Описание кофейной продукции буше»
+          </span>
+        </div>
+        <h2 id="banner-title" class="text-lg sm:text-xl font-bold text-espresso-800 mt-1">
+          Все разделы каталога
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-3 self-start sm:self-center">
+        <span class="hidden lg:inline-flex items-center gap-1.5 text-xs text-espresso-600 bg-cream-100 border border-cream-200 px-3 py-1.5 rounded-xl">
+          <span>Показано:</span>
+          <strong id="desktop-count" class="text-espresso-800">0</strong>
+        </span>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          onclick="resetFilters()"
+          class="no-print hidden px-4 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-espresso-800 text-xs font-semibold transition-colors"
+        >
+          Сбросить фильтры
+        </button>
+      </div>
+    </div>
+
+    <!-- Сетка карточек -->
+    <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+
+    <!-- Пустое состояние при поиске -->
+    <div id="empty-state" class="hidden py-16 text-center bg-white rounded-3xl border border-cream-300 p-8 shadow-card">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-cream-200 flex items-center justify-center text-3xl mb-4">☕</div>
+      <h3 class="text-lg font-bold text-espresso-800">Ничего не найдено</h3>
+      <p class="text-sm text-espresso-600 max-w-md mx-auto mt-1">
+        По вашему запросу не нашлось подходящих позиций. Попробуйте изменить поисковую фразу или вернуться ко всем разделам.
+      </p>
+      <button
+        type="button"
+        onclick="resetFilters()"
+        class="mt-5 px-5 py-2.5 rounded-2xl bg-espresso-800 text-cream-50 text-sm font-semibold hover:bg-caramel-600 transition-colors"
+      >
+        Показать все разделы
+      </button>
+    </div>
+  </main>
+
+  <!-- Подвал -->
+  <footer class="no-print border-t border-cream-300 bg-cream-50 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-espresso-600">
+      <div class="flex items-center gap-2">
+        <span class="font-serif font-bold text-base text-espresso-800">буше</span>
+        <span>•</span>
+        <span>Каталог кофейной продукции</span>
+      </div>
+      <div>
+        Скрытые, архивные и служебные листы исключены автоматически
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно полной карточки продукта -->
+  <div id="product-modal" onclick="closeModal()" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-espresso-900/60 backdrop-blur-sm">
+    <div class="bg-cream-50 border border-cream-300 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative card-animate" onclick="event.stopPropagation()">
+      <!-- Шапка модального окна -->
+      <div class="sticky top-0 z-10 bg-cream-50/95 backdrop-blur-md px-6 py-4 border-b border-cream-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="modal-sheet" class="px-3 py-1 rounded-full text-xs font-semibold bg-caramel-100 text-caramel-600">Раздел</span>
+          <span id="modal-roast" class="px-3 py-1 rounded-full text-xs font-medium bg-cream-200 text-espresso-800">Профиль</span>
+        </div>
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="w-9 h-9 rounded-full bg-cream-200 hover:bg-cream-300 text-espresso-800 flex items-center justify-center transition-colors shrink-0"
+          aria-label="Закрыть"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Тело модального окна -->
+      <div class="p-6 sm:p-7 space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 id="modal-title" class="text-2xl sm:text-3xl font-bold text-espresso-800 leading-tight">Название позиции</h2>
+            <p id="modal-origin" class="text-sm text-espresso-600 mt-1.5 font-medium">Страна • Регион</p>
+          </div>
+          <div id="modal-qscore-box" class="shrink-0 bg-espresso-800 text-cream-50 px-3.5 py-2 rounded-2xl text-center">
+            <div class="text-[10px] uppercase tracking-wider text-cream-300">Q-оценка</div>
+            <div id="modal-qscore" class="text-base font-bold text-caramel-400">86+</div>
+          </div>
+        </div>
+
+        <!-- Вкусовые дескрипторы и описание -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-cream-300">
+          <div class="text-[11px] uppercase tracking-wider font-semibold text-espresso-600 mb-2.5">Вкусовой профиль и дескрипторы</div>
+          <div id="modal-descriptors" class="flex flex-wrap gap-2"></div>
+          <p id="modal-description" class="text-sm text-espresso-800 mt-3.5 leading-relaxed"></p>
+        </div>
+
+        <!-- Баланс вкуса -->
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-cream-300">
+          <div class="text-[11px] uppercase tracking-wider font-semibold text-espresso-600 mb-3">Баланс вкуса</div>
+          <div id="modal-balance" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Сетка метаданных -->
+        <div id="modal-meta-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+        <!-- Блок рецепта / срока реализации / статуса -->
+        <div id="modal-recipe-box" class="bg-caramel-100/75 border border-caramel-400/35 rounded-2xl p-4">
+          <div class="text-xs font-bold text-caramel-600 uppercase tracking-wider mb-1">Рецепт, срок реализации и статус</div>
+          <p id="modal-recipe" class="text-sm text-espresso-800 leading-relaxed"></p>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="pt-1 flex flex-col sm:flex-row gap-3">
+          <button
+            id="modal-copy-btn"
+            type="button"
+            class="flex-1 py-3.5 px-5 rounded-2xl bg-espresso-800 hover:bg-caramel-600 text-cream-50 font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-md"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            Копировать описание
+          </button>
+          <button
+            type="button"
+            onclick="closeModal()"
+            class="py-3.5 px-5 rounded-2xl bg-cream-200 hover:bg-cream-300 text-espresso-800 font-semibold text-sm transition-colors"
+          >
+            Закрыть
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. КОНСТАНТЫ И БЕЗОПАСНОЕ КЭШИРОВАНИЕ (SAFESTORAGE)
+    // =========================================================================
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbw6yVIQ7eiNqImKEOAgcN60bLe_SElffIx3i6cTRUyg7m5ko12uCDh6cXDapgm7ors/exec';
+    const STORAGE_KEY = 'bushe_coffee_catalog_v5';
+
+    // Запрещённые скрытые, архивные и служебные листы
+    function isForbiddenSheet(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return true;
+      const lower = clean.toLowerCase();
+      if (lower === 'архив' || lower === 'служебный лист') return true;
+      if (lower.startsWith('(out)')) return true;
+      return false;
+    }
+
+    // Безопасная обёртка над localStorage с откатом в оперативную память
+    const memoryFallback = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+        }
+      },
+      setItem(key, val) {
+        memoryFallback[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {
+          // Игнорируем SecurityError / QuotaExceededError в sandbox-окружениях
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. ПОЛНАЯ ВШИТАЯ БАЗОВАЯ БАЗА ДАННЫХ (ВСЕ 11 ВИДИМЫХ ЛИСТОВ)
+    // =========================================================================
+    const BUILTIN_CATALOG = {
+      "Кофе для капучино и Микс": [
+        {
+          title: "Кофе для капучино 1 кг (зерно)",
+          country: "Бразилия / Эфиопия",
+          region: "Серрадо Минейро / Иргачеффе",
+          process: "Натуральная / Мытая",
+          altitude: "1100–1900 м",
+          variety: "Бурбон, Катуаи, Эфиопское наследие",
+          roast: "Эспрессо",
+          qScore: "84.5",
+          descriptors: ["Молочный шоколад", "Жареный фундук", "Карамель", "Сливочность"],
+          description: "Фирменная эспрессо-смесь буше для кофейных напитков с молоком. Округлый, сладкий профиль с нотами молочного шоколада, карамели и жареного фундука.",
+          balance: { acidity: 2, sweetness: 5, bitterness: 3 },
+          shelfLife: "60 суток",
+          status: "Основной ассортимент (кофейни)",
+          recipe: "Рецепт эспрессо: 18-41-22 (закладка 18 г, выход 41 г, время 22 сек)."
+        },
+        {
+          title: "Кофе для капучино 250 г (зерно)",
+          country: "Бразилия / Эфиопия",
+          region: "Серрадо Минейро / Иргачеффе",
+          process: "Натуральная / Мытая",
+          altitude: "1100–1900 м",
+          variety: "Бурбон, Катуаи, Эфиопское наследие",
+          roast: "Эспрессо",
+          qScore: "84.5",
+          descriptors: ["Молочный шоколад", "Фундук", "Тростниковый сахар"],
+          description: "Фирменная смесь для капучино и флэт уайта в пачке 250 г для домашнего приготовления.",
+          balance: { acidity: 2, sweetness: 5, bitterness: 3 },
+          shelfLife: "90 суток",
+          status: "Основной ассортимент (розница)",
+          recipe: "Рецепт эспрессо: 18-41-22. Подходит для рожковых и автоматических кофемашин."
+        },
+        {
+          title: "Кофе для капучино 250 г (молотый)",
+          country: "Бразилия / Эфиопия",
+          region: "Серрадо Минейро / Иргачеффе",
+          process: "Натуральная / Мытая",
+          altitude: "1100–1900 м",
+          variety: "Бурбон, Катуаи, Эфиопское наследие",
+          roast: "Эспрессо",
+          qScore: "84.5",
+          descriptors: ["Молочный шоколад", "Фундук", "Карамельная нуга"],
+          description: "Универсальный средний помол фирменного бленда для гейзерной кофеварки, турки и френч-пресса.",
+          balance: { acidity: 2, sweetness: 5, bitterness: 3 },
+          shelfLife: "90 суток",
+          status: "Основной ассортимент (розница)",
+          recipe: "Базовый профиль: 18-41-22."
+        },
+        {
+          title: "Микс Буше 1 кг (зерно)",
+          country: "Бразилия / Колумбия / Эфиопия",
+          region: "Суль-де-Минас / Уила / Сидамо",
+          process: "Натуральная и мытая",
+          altitude: "1200–1950 м",
+          variety: "Катурра, Бурбон, Хейрлум",
+          roast: "Эспрессо",
+          qScore: "85.25",
+          descriptors: ["Тёмный шоколад", "Красное яблоко", "Миндаль", "Цветочный мёд"],
+          description: "Фирменный универсальный купаж буше с балансом шоколадно-ореховой плотности и сочной фруктовой искры.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 3 },
+          shelfLife: "60 суток",
+          status: "Основной ассортимент (кофейни)",
+          recipe: "Рецепт эспрессо: 18-38-26 (закладка 18 г, выход 38 г, время 26 сек)."
+        },
+        {
+          title: "Микс Буше 250 г (зерно)",
+          country: "Бразилия / Колумбия / Эфиопия",
+          region: "Суль-де-Минас / Уила / Сидамо",
+          process: "Натуральная и мытая",
+          altitude: "1200–1950 м",
+          variety: "Катурра, Бурбон, Хейрлум",
+          roast: "Эспрессо",
+          qScore: "85.25",
+          descriptors: ["Тёмный шоколад", "Красное яблоко", "Миндаль"],
+          description: "Фирменный бленд для чёрного кофе и напитков с молоком в розничной упаковке 250 г.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 3 },
+          shelfLife: "90 суток",
+          status: "Основной ассортимент (розница)",
+          recipe: "Рецепт эспрессо: 18-38-26."
+        },
+        {
+          title: "Микс Буше 250 г (молотый)",
+          country: "Бразилия / Колумбия / Эфиопия",
+          region: "Суль-де-Минас / Уила / Сидамо",
+          process: "Натуральная и мытая",
+          altitude: "1200–1950 м",
+          variety: "Катурра, Бурбон, Хейрлум",
+          roast: "Эспрессо",
+          qScore: "85.25",
+          descriptors: ["Тёмный шоколад", "Печёное яблоко", "Миндаль"],
+          description: "Молотый Микс Буше для заваривания в моке, турке и чашке.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 3 },
+          shelfLife: "90 суток",
+          status: "Основной ассортимент (розница)",
+          recipe: "Базовый профиль: 18-38-26."
+        },
+        {
+          title: "Бразилия Серрадо 1 кг / 250 г",
+          country: "Бразилия",
+          region: "Серрадо Минейро",
+          process: "Натуральная",
+          altitude: "1050–1250 м",
+          variety: "Жёлтый Катуаи, Мундо Ново",
+          roast: "Эспрессо",
+          qScore: "84.0",
+          descriptors: ["Какао", "Грецкий орех", "Нуга", "Низкая кислотность"],
+          description: "Классическая сладкая Бразилия с плотным телом, нотами какао-бобов, нуги и поджаренного ореха.",
+          balance: { acidity: 1, sweetness: 5, bitterness: 3 },
+          shelfLife: "60 / 90 суток",
+          status: "Основной ассортимент",
+          recipe: "Рецепт эспрессо: 18-38-27."
+        },
+        {
+          title: "Колумбия Декаф 1 кг / 250 г",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Мытая + декофеинизация этилацетатом (EA)",
+          altitude: "1600–1850 м",
+          variety: "Катурра, Кастильо",
+          roast: "Эспрессо",
+          qScore: "85.0",
+          descriptors: ["Тростниковая карамель", "Печёное яблоко", "Молочный шоколад"],
+          description: "Кофе без кофеина (99.9%) с естественной тростниковой сладостью и мягким шоколадно-яблочным профилем.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 2 },
+          shelfLife: "60 / 90 суток",
+          status: "Основной ассортимент (Decaf)",
+          recipe: "Рецепт эспрессо: 18-38-26."
+        },
+        {
+          title: "Кения АА 250 г (зерно)",
+          country: "Кения",
+          region: "Ньери",
+          process: "Мытая (двойная ферментация)",
+          altitude: "1750–1950 м",
+          variety: "SL28, SL34",
+          roast: "Эспрессо",
+          qScore: "87.5",
+          descriptors: ["Чёрная смородина", "Красный грейпфрут", "Шиповник", "Тростниковый сахар"],
+          description: "Яркий, искристый моносорт с выраженной ягодно-цитрусовой кислотностью и долгим винным послевкусием.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 2 },
+          shelfLife: "90 суток",
+          status: "Регулярный моносорт",
+          recipe: "Рецепт эспрессо: 18-38-27."
+        },
+        {
+          title: "Руанда Мутетели / Мушаша 250 г",
+          country: "Руанда",
+          region: "Северная / Западная провинция",
+          process: "Мытая",
+          altitude: "1700–2000 м",
+          variety: "Красный Бурбон",
+          roast: "Эспрессо",
+          qScore: "86.5",
+          descriptors: ["Красная смородина", "Гибискус", "Карамельное яблоко", "Чёрный чай"],
+          description: "Шелковистый красный бурбон с ягодной сладостью, цветочным ароматом и чистым чайным финишем.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 2 },
+          shelfLife: "90 суток",
+          status: "Регулярный моносорт",
+          recipe: "Рецепт эспрессо: 18-38-27."
+        },
+        {
+          title: "Эфиопия Сидамо 250 г (зерно)",
+          country: "Эфиопия",
+          region: "Сидамо",
+          process: "Натуральная",
+          altitude: "1850–2050 м",
+          variety: "Эфиопское наследие (Heirloom)",
+          roast: "Эспрессо",
+          qScore: "86.25",
+          descriptors: ["Спелая черника", "Тёмный шоколад", "Бергамот", "Персик"],
+          description: "Ароматная натуральная Эфиопия для эспрессо и молочных напитков с ягодно-шоколадным характером.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "90 суток",
+          status: "Регулярный моносорт",
+          recipe: "Рецепт эспрессо: 18-38-26."
+        },
+        {
+          title: "Колумбия Супремо 200 г / 250 г",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Мытая",
+          altitude: "1700–1850 м",
+          variety: "Катурра, Кастильо",
+          roast: "Эспрессо",
+          qScore: "85.5",
+          descriptors: ["Красное яблоко", "Карамель", "Какао", "Апельсин"],
+          description: "Сбалансированная мытая Колумбия с яркой сладостью карамели и сочной фруктовой кислинкой.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 2 },
+          shelfLife: "90 суток",
+          status: "Регулярный моносорт",
+          recipe: "Рецепт эспрессо: 18-38-26."
+        }
+      ],
+
+      "NEW! Кофе в пачках/банке 200 г": [
+        {
+          title: "Колумбия Эль Вергель лот 5 (200 г)",
+          country: "Колумбия",
+          region: "Толима, Фресно (ферма Эль Вергель)",
+          process: "Анаэробная натуральная (Koji)",
+          altitude: "1550 м",
+          variety: "Катурра",
+          roast: "Фильтр",
+          qScore: "88.0",
+          descriptors: ["Маракуйя", "Спелый персик", "Клубничный джем", "Ром-баба"],
+          description: "Экспериментальный микролот с семейной фермы Эль Вергель: насыщенный тропический букет с нотами маракуйи, персика и ягодного ликёра.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "90 суток",
+          status: "NEW! Линейка 200 г",
+          recipe: "Воронка V60, Origami, аэропресс (60 г/л, 92–93°C)."
+        },
+        {
+          title: "Индонезия Мандхелинг (200 г)",
+          country: "Индонезия",
+          region: "Суматра, Ачех / Линтонг",
+          process: "Вет-халл (Giling Basah)",
+          altitude: "1400–1600 м",
+          variety: "Типика, Катимор",
+          roast: "Эспрессо / Универсальная",
+          qScore: "85.5",
+          descriptors: ["Горький шоколад", "Пряности", "Кедр", "Чернослив"],
+          description: "Плотный, пряный кофе с Суматры традиционной обработки вет-халл: глубокое тело, низкая кислотность и бархатные ноты тёмного шоколада и специй.",
+          balance: { acidity: 1, sweetness: 4, bitterness: 4 },
+          shelfLife: "90 суток",
+          status: "NEW! Линейка 200 г",
+          recipe: "Турка, френч-пресс, гейзерная кофеварка, эспрессо."
+        },
+        {
+          title: "Бразилия Сертао (200 г)",
+          country: "Бразилия",
+          region: "Кармо-де-Минас (фазенда Сертао)",
+          process: "Палпд нэчурал (Honey)",
+          altitude: "1100–1450 м",
+          variety: "Жёлтый Бурбон",
+          roast: "Фильтр / Универсальная",
+          qScore: "86.0",
+          descriptors: ["Жёлтая слива", "Мёд акации", "Молочный шоколад", "Миндаль"],
+          description: "Сладкий жёлтый бурбон с исторической фазенды Сертао: нежная медовая сладость, оттенки жёлтой сливы и сливочного миндаля.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 2 },
+          shelfLife: "90 суток",
+          status: "NEW! Линейка 200 г",
+          recipe: "Подходит для фильтра, капельной кофеварки и френч-пресса."
+        },
+        {
+          title: "Уганда Элгон (200 г)",
+          country: "Уганда",
+          region: "Склоны вулкана Элгон, Сипи Фоллс",
+          process: "Натуральная",
+          altitude: "1800–2100 м",
+          variety: "SL14, SL28",
+          roast: "Фильтр",
+          qScore: "86.75",
+          descriptors: ["Спелая вишня", "Тёмный виноград", "Какао-нибс", "Апельсиновая цедра"],
+          description: "Высокогорный лот со склонов вулкана Элгон с сочной вишнёво-виноградной сладостью и бархатным шоколадным финишем.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 2 },
+          shelfLife: "90 суток",
+          status: "NEW! Линейка 200 г",
+          recipe: "Воронка V60, Kalita, капельная кофеварка."
+        },
+        {
+          title: "Эфиопия Сасаба (200 г)",
+          country: "Эфиопия",
+          region: "Гуджи, Урага (станция Сасаба)",
+          process: "Мытая",
+          altitude: "2150–2250 м",
+          variety: "Эфиопское наследие (Heirloom)",
+          roast: "Фильтр",
+          qScore: "88.25",
+          descriptors: ["Бергамот", "Белый персик", "Жасмин", "Лимонный курд"],
+          description: "Высокогорная мытая Эфиопия из региона Гуджи с утончённым цветочно-цитрусовым ароматом бергамота, жасмина и белого персика.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "90 суток",
+          status: "NEW! Линейка 200 г",
+          recipe: "Пуровер V60, кемекс (60 г/л, 94°C)."
+        },
+        {
+          title: "Бразилия Ранчо Гранде лот 10 (200 г)",
+          country: "Бразилия",
+          region: "Суль-де-Минас (фазенда Ранчо Гранде)",
+          process: "Натуральная",
+          altitude: "1150–1300 м",
+          variety: "Жёлтый Катуаи",
+          roast: "Эспрессо / Универсальная",
+          qScore: "85.5",
+          descriptors: ["Жареный фундук", "Какао", "Карамельная ириска", "Сухофрукты"],
+          description: "Классика бразильского спешелти с насыщенным орехово-карамельным профилем и долгим сладким послевкусием.",
+          balance: { acidity: 2, sweetness: 5, bitterness: 3 },
+          shelfLife: "90 суток",
+          status: "NEW! Линейка 200 г",
+          recipe: "Универсальный лот для эспрессо, моки и фильтра."
+        },
+        {
+          title: "Кофе в банке буше х Гринберг (200 г)",
+          country: "Эфиопия / Колумбия",
+          region: "Иргачеффе / Уила",
+          process: "Мытая",
+          altitude: "1800–2050 м",
+          variety: "Хейрлум, Катурра",
+          roast: "Фильтр / Универсальная",
+          qScore: "87.5",
+          descriptors: ["Спелый абрикос", "Цветочный мёд", "Красный апельсин", "Молочный улун"],
+          description: "Лимитированное коллекционное издание в металлической банке «буше × Гринберг» с нотами абрикоса, красного апельсина и цветочного мёда.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "120 суток",
+          status: "Коллаборация (Банка 200 г)",
+          recipe: "Подходит для фильтра, френч-пресса и аэропресса."
+        }
+      ],
+
+      "Кофе для фильтра": [
+        {
+          title: "Колумбия Розовый Бурбон (Фильтр)",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Мытая",
+          altitude: "1850–1950 м",
+          variety: "Розовый Бурбон (Pink Bourbon)",
+          roast: "Фильтр",
+          qScore: "88.25",
+          descriptors: ["Розовый грейпфрут", "Спелый персик", "Жасмин", "Тростниковый сахар"],
+          description: "Искристый розовый бурбон с многослойной фруктово-цветочной ароматикой и чистой шелковистой кислотностью.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "60 суток",
+          status: "Фильтр на баре (не для продажи в пачках)",
+          recipe: "Батч-брю / V60: 60 г/л, 93–94°C."
+        },
+        {
+          title: "Бразилия Фанки Твист (Фильтр)",
+          country: "Бразилия",
+          region: "Серрадо / Можиана",
+          process: "Анаэробная натуральная ферментация",
+          altitude: "1200 м",
+          variety: "Жёлтый Катуаи",
+          roast: "Фильтр",
+          qScore: "87.0",
+          descriptors: ["Спелая клубника", "Молочный шоколад", "Тропический мармелад", "Карамель"],
+          description: "Яркий экспериментальный бразильский лот с ягодно-шоколадной сладостью и мягкой кислотностью.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 2 },
+          shelfLife: "60 суток",
+          status: "Фильтр на баре (не для продажи в пачках)",
+          recipe: "Батч-брю / V60: 60 г/л, 92–93°C."
+        },
+        {
+          title: "Эфиопия Мева (Фильтр)",
+          country: "Эфиопия",
+          region: "Иргачеффе / Гуджи",
+          process: "Натуральная",
+          altitude: "2000–2150 м",
+          variety: "Эфиопское наследие (Heirloom)",
+          roast: "Фильтр",
+          qScore: "87.75",
+          descriptors: ["Черника", "Спелый абрикос", "Молочный шоколад", "Цветочный мёд"],
+          description: "Сочная натуральная Эфиопия с насыщенным ягодным профилем и сладким фруктовым послевкусием.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "60 суток",
+          status: "Фильтр на баре (не для продажи в пачках)",
+          recipe: "Батч-брю / V60: 60 г/л, 93°C."
+        },
+        {
+          title: "Фестиваль Фильтра — Эфиопия Конга",
+          country: "Эфиопия",
+          region: "Иргачеффе, Конга",
+          process: "Мытая",
+          altitude: "1950–2150 м",
+          variety: "Эфиопское наследие (Heirloom)",
+          roast: "Фильтр",
+          qScore: "88.0",
+          descriptors: ["Жасмин", "Нектарин", "Лайм", "Чай Эрл Грей"],
+          description: "Эталонная мытая Эфиопия Иргачеффе для Фестиваля Фильтра: кристально чистая чашка с ароматом жасмина, бергамота и нектарина.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "60 суток",
+          status: "Фестиваль Фильтра",
+          recipe: "V60 / Origami: 15 г кофе на 250 мл воды (94°C)."
+        },
+        {
+          title: "Фестиваль Фильтра — Колумбия Лоукаф Оранж Фрутс",
+          country: "Колумбия",
+          region: "Киндио / Уила",
+          process: "Коферментация с апельсином и фруктами (Low-Caf)",
+          altitude: "1700–1850 м",
+          variety: "Лаурина / Катурра",
+          roast: "Фильтр",
+          qScore: "88.5",
+          descriptors: ["Красный апельсин", "Мандариновый фреш", "Маракуйя", "Карамель"],
+          description: "Уникальный лот с пониженным содержанием кофеина и ярчайшим цитрусово-тропическим профилем свежевыжатого красного апельсина.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "60 суток",
+          status: "Фестиваль Фильтра (Low-Caf)",
+          recipe: "V60 / Origami: 15 г кофе на 250 мл воды (92–93°C)."
+        }
+      ],
+
+      "Капсулы": [
+        {
+          title: "Капсулы Колумбия Супремо (10 шт.)",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Мытая",
+          altitude: "1700 м",
+          variety: "Катурра, Кастильо",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "85.5",
+          descriptors: ["Красное яблоко", "Карамель", "Молочный шоколад"],
+          description: "Совместимые с системой Nespresso® капсулы: сочный, сбалансированный колумбийский эспрессо с яблочно-карамельной сладостью.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 2 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл или лунго 80 мл."
+        },
+        {
+          title: "Капсулы Эфиопия Иргачеффе (10 шт.)",
+          country: "Эфиопия",
+          region: "Иргачеффе",
+          process: "Натуральная",
+          altitude: "1950 м",
+          variety: "Эфиопское наследие",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "86.5",
+          descriptors: ["Черника", "Жасмин", "Персик", "Бергамот"],
+          description: "Ягодный и цветочный характер натуральной Эфиопии в удобном капсульном формате.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл."
+        },
+        {
+          title: "Капсулы Бразилия Серрадо (10 шт.)",
+          country: "Бразилия",
+          region: "Серрадо Минейро",
+          process: "Натуральная",
+          altitude: "1150 м",
+          variety: "Бурбон, Катуаи",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "84.5",
+          descriptors: ["Жареный фундук", "Какао", "Тростниковый сахар"],
+          description: "Классический мягкий эспрессо с плотной крема, ореховой сладостью и минимальной кислотностью.",
+          balance: { acidity: 1, sweetness: 5, bitterness: 3 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл или основа для капучино."
+        },
+        {
+          title: "Капсулы Кения Ньери (10 шт.)",
+          country: "Кения",
+          region: "Ньери",
+          process: "Мытая",
+          altitude: "1850 м",
+          variety: "SL28, SL34",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "87.0",
+          descriptors: ["Чёрная смородина", "Красный апельсин", "Шиповник"],
+          description: "Яркий, искристый эспрессо с выразительными ягодными нотами кенийской арабики.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 2 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл."
+        },
+        {
+          title: "Капсулы Микс Буше (10 шт.)",
+          country: "Бразилия / Эфиопия",
+          region: "Серрадо / Сидамо",
+          process: "Натуральная / Мытая",
+          altitude: "1200–1900 м",
+          variety: "Бурбон, Хейрлум",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "85.0",
+          descriptors: ["Тёмный шоколад", "Карамель", "Лёгкая ягодность"],
+          description: "Фирменный вкус кофейни буше в формате капсул — плотный, сладкий и ароматный.",
+          balance: { acidity: 2, sweetness: 5, bitterness: 3 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл или капучино."
+        },
+        {
+          title: "Капсулы Колумбия Декаф (10 шт.)",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Мытая EA Decaf",
+          altitude: "1700 м",
+          variety: "Катурра",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "84.75",
+          descriptors: ["Карамель", "Печёное яблоко", "Молочный шоколад"],
+          description: "Мягкий эспрессо без кофеина с насыщенной сладостью и бархатным телом.",
+          balance: { acidity: 2, sweetness: 4, bitterness: 2 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке (Без кофеина)",
+          recipe: "Эспрессо 40 мл."
+        },
+        {
+          title: "Капсулы Индонезия Суматра (10 шт.)",
+          country: "Индонезия",
+          region: "Суматра",
+          process: "Вет-халл",
+          altitude: "1500 м",
+          variety: "Типика, Катимор",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "85.25",
+          descriptors: ["Горький шоколад", "Специи", "Чернослив"],
+          description: "Насыщенный, пряный и густой эспрессо с глубоким шоколадно-древесным послевкусием.",
+          balance: { acidity: 1, sweetness: 4, bitterness: 4 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Ристретто 25 мл или эспрессо 40 мл."
+        },
+        {
+          title: "Капсулы Гватемала Уэуэтенанго (10 шт.)",
+          country: "Гватемала",
+          region: "Уэуэтенанго",
+          process: "Мытая",
+          altitude: "1750 м",
+          variety: "Бурбон, Катурра",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "86.0",
+          descriptors: ["Красное яблоко", "Какао", "Грецкий орех", "Лайм"],
+          description: "Чистый, структурированный профиль с балансом яблочной свежести и шоколадно-ореховой базы.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 2 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл / лунго 80 мл."
+        },
+        {
+          title: "Капсулы Руанда Бурбон (10 шт.)",
+          country: "Руанда",
+          region: "Западная провинция",
+          process: "Мытая",
+          altitude: "1800 м",
+          variety: "Красный Бурбон",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "86.25",
+          descriptors: ["Красная смородина", "Тростниковый сахар", "Чёрный чай"],
+          description: "Шелковистый красный бурбон с ягодными нотами и сладким чайным послевкусием.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 2 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл."
+        },
+        {
+          title: "Капсулы Гондурас Маркала (10 шт.)",
+          country: "Гондурас",
+          region: "Маркала",
+          process: "Мытая",
+          altitude: "1600 м",
+          variety: "Катуаи, Пакас",
+          roast: "Капсулы (Эспрессо)",
+          qScore: "85.0",
+          descriptors: ["Молочный шоколад", "Миндаль", "Спелая груша"],
+          description: "Мягкий, обволакивающий эспрессо с нотами груши, миндаля и молочного шоколада.",
+          balance: { acidity: 2, sweetness: 5, bitterness: 2 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл / капучино."
+        },
+        {
+          title: "Капсулы Интенсо / Крема Бленд (10 шт.)",
+          country: "Бразилия / Индия",
+          region: "Серрадо / Карнатака",
+          process: "Натуральная / Мытая",
+          altitude: "1100–1350 м",
+          variety: "Бурбон, S795",
+          roast: "Капсулы (Тёмно-средняя)",
+          qScore: "84.0",
+          descriptors: ["Какао-порошок", "Жареный миндаль", "Карамельная корочка"],
+          description: "Плотный, бодрящий бленд с густой золотистой пенкой крема для любителей насыщенного утреннего кофе.",
+          balance: { acidity: 1, sweetness: 4, bitterness: 4 },
+          shelfLife: "12 месяцев",
+          status: "10 шт. в упаковке",
+          recipe: "Эспрессо 40 мл или молочные напитки."
+        }
+      ],
+
+      "Дрипы": [
+        {
+          title: "Дрип-кофе Колумбия Алирио Родригез",
+          country: "Колумбия",
+          region: "Уила (ферма Алирио Родригеза)",
+          process: "Мытая",
+          altitude: "1800 м",
+          variety: "Катурра, Розовый Бурбон",
+          roast: "Дрипы (Фильтр)",
+          qScore: "87.25",
+          descriptors: ["Красное яблоко", "Тростниковый сахар", "Мандарин", "Молочный шоколад"],
+          description: "Чистый, сочный фермерский лот из Уилы с гармоничным балансом цитрусовой свежести и карамельной сладости.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Регулярный ассортимент дрипов",
+          recipe: "Пролить 180–200 мл воды (93–95°C) в 3 вливания."
+        },
+        {
+          title: "Коллаборация буше × фильм «Пророк» (Дрип-пакеты)",
+          country: "Эфиопия / Бразилия",
+          region: "Иргачеффе / Серрадо",
+          process: "Мытая / Натуральная",
+          altitude: "1200–2000 м",
+          variety: "Хейрлум, Бурбон",
+          roast: "Дрипы (Фильтр)",
+          qScore: "87.0",
+          descriptors: ["Спелый персик", "Бергамот", "Молочный шоколад", "Миндаль"],
+          description: "Специальный кино-релиз в коллаборации с фильмом «Пророк»: выразительный букет с нотами бергамота, персика и тёплой шоколадной базой.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Специальная коллаборация",
+          recipe: "Пролить 180–200 мл воды (93–95°C) в 3 вливания."
+        },
+        {
+          title: "Дрип-кофе Индонезия Поллунг",
+          country: "Индонезия",
+          region: "Суматра, Поллунг (Линтонг)",
+          process: "Вет-халл (Giling Basah)",
+          altitude: "1450–1600 м",
+          variety: "Сигарарутанг, Типика",
+          roast: "Дрипы (Фильтр)",
+          qScore: "86.5",
+          descriptors: ["Тёмный шоколад", "Кардамон", "Кедр", "Чернослив"],
+          description: "Глубокий, пряный суматранский лот с бархатистым телом и благородными древесно-шоколадными оттенками.",
+          balance: { acidity: 2, sweetness: 4, bitterness: 3 },
+          shelfLife: "6 месяцев",
+          status: "Регулярный ассортимент дрипов",
+          recipe: "Пролить 180 мл воды (92–94°C) в 3 вливания."
+        },
+        {
+          title: "Дрип-кофе «Бушующие»",
+          country: "Колумбия / Эфиопия",
+          region: "Толима / Гуджи",
+          process: "Анаэробная натуральная",
+          altitude: "1800–2100 м",
+          variety: "Катурра, Хейрлум",
+          roast: "Дрипы (Фильтр)",
+          qScore: "88.0",
+          descriptors: ["Тропические фрукты", "Клубника", "Пряный ром", "Цветочный мёд"],
+          description: "Яркий, дерзкий фирменный бленд «Бушующие» с насыщенной фруктово-ягодной ароматикой и длительным сладким послевкусием.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Фирменный выпуск буше",
+          recipe: "Пролить 180 мл воды (92–94°C) в 3 вливания."
+        },
+        {
+          title: "Дрип-кофе Кения Каримикуи АА",
+          country: "Кения",
+          region: "Кириньяга (станция Каримикуи)",
+          process: "Мытая (кенийская двойная)",
+          altitude: "1850–1950 м",
+          variety: "SL28, SL34",
+          roast: "Дрипы (Фильтр)",
+          qScore: "88.25",
+          descriptors: ["Чёрная смородина", "Красный грейпфрут", "Брусника", "Тростниковый сахар"],
+          description: "Эталонная кенийская станция Каримикуи: взрывная ягодная кислотность, сочность красного грейпфрута и сладкое послевкусие.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Регулярный ассортимент дрипов",
+          recipe: "Пролить 190 мл воды (94–96°C) в 3 вливания."
+        },
+        {
+          title: "Дрип-кофе Уганда Ньябиронго А",
+          country: "Уганда",
+          region: "Горы Рувензори, Ньябиронго",
+          process: "Натуральная",
+          altitude: "1850–2050 м",
+          variety: "SL14, SL28",
+          roast: "Дрипы (Фильтр)",
+          qScore: "87.0",
+          descriptors: ["Спелая вишня", "Тёмный виноград", "Какао", "Инжир"],
+          description: "Насыщенный африканский лот со склонов гор Рувензори с густой ягодно-вишнёвой сладостью и шоколадным финишем.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Регулярный ассортимент дрипов",
+          recipe: "Пролить 180–190 мл воды (93–94°C) в 3 вливания."
+        },
+        {
+          title: "Коллаборация буше × Полторы комнаты (Дрип-пакеты)",
+          country: "Эфиопия",
+          region: "Сидамо",
+          process: "Натуральная",
+          altitude: "2000 м",
+          variety: "Эфиопское наследие",
+          roast: "Дрипы (Фильтр)",
+          qScore: "87.5",
+          descriptors: ["Спелая клубника", "Чёрный чай с бергамотом", "Тёмный шоколад"],
+          description: "Атмосферный петербургский выпуск в коллаборации с музеем Иосифа Бродского «Полторы комнаты»: глубокий чайно-ягодный букет.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Специальная коллаборация",
+          recipe: "Пролить 180–200 мл воды (93–95°C) в 3 вливания."
+        },
+        {
+          title: "Дрип-кофе Колумбия Вентаррон",
+          country: "Колумбия",
+          region: "Уила, Эль Вентаррон",
+          process: "Мытая",
+          altitude: "1800 м",
+          variety: "Катурра, Кастильо",
+          roast: "Дрипы (Фильтр)",
+          qScore: "87.0",
+          descriptors: ["Жёлтая слива", "Карамель", "Красный апельсин", "Миндаль"],
+          description: "Сбалансированный высокогорный лот Эль Вентаррон с мягкой цитрусовой кислинкой и медово-карамельным телом.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Регулярный ассортимент дрипов",
+          recipe: "Пролить 180–200 мл воды (93–95°C) в 3 вливания."
+        },
+        {
+          title: "Дрип-кофе Колумбия Декаф Тумбага",
+          country: "Колумбия",
+          region: "Каука / Уила (Тумбага)",
+          process: "Мытая EA Decaf (сахарный тростник)",
+          altitude: "1750 м",
+          variety: "Катурра, Колумбия",
+          roast: "Дрипы (Фильтр)",
+          qScore: "86.0",
+          descriptors: ["Печёное яблоко", "Тростниковая карамель", "Молочный шоколад"],
+          description: "Деликатный спешелти-кофе без кофеина Тумбага с сохранением яркой природной сладости колумбийского терруара.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Без кофеина (Decaf)",
+          recipe: "Пролить 180 мл воды (92–94°C) в 3 вливания."
+        },
+        {
+          title: "Анаэробный дрип: Бразилия Ранчо Гранде Лот №7",
+          country: "Бразилия",
+          region: "Суль-де-Минас (фазенда Ранчо Гранде)",
+          process: "Анаэробная натуральная ферментация",
+          altitude: "1250 м",
+          variety: "Жёлтый Катуаи",
+          roast: "Дрипы (Анаэробная серия)",
+          qScore: "87.75",
+          descriptors: ["Вишнёвый ликёр", "Молочный шоколад", "Спелая слива", "Корица"],
+          description: "Серия анаэробных дрипов: плотный, десертный профиль с нотами вишнёвого ликёра, спелой сливы и шоколада.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Серия Анаэробных дрипов",
+          recipe: "Пролить 180 мл воды (92°C) в 3 вливания."
+        },
+        {
+          title: "Анаэробный дрип: Индонезия Кевенка Лот №8",
+          country: "Индонезия",
+          region: "Суматра, Ачех (Кевенка)",
+          process: "Анаэробная натуральная ферментация",
+          altitude: "1600 м",
+          variety: "Типика, Абиссиния",
+          roast: "Дрипы (Анаэробная серия)",
+          qScore: "88.0",
+          descriptors: ["Тёмный виноград", "Пряный ром", "Какао-нибс", "Чёрная смородина"],
+          description: "Экспериментальная Суматра из серии анаэробных дрипов: яркая ягодно-винная сладость на бархатной шоколадной базе.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Серия Анаэробных дрипов",
+          recipe: "Пролить 180 мл воды (92°C) в 3 вливания."
+        },
+        {
+          title: "Анаэробный дрип: Кения Киору",
+          country: "Кения",
+          region: "Ньери (станция Киору)",
+          process: "Анаэробная ферментация",
+          altitude: "1900 м",
+          variety: "SL28, SL34",
+          roast: "Дрипы (Анаэробная серия)",
+          qScore: "88.75",
+          descriptors: ["Маракуйя", "Чёрная смородина", "Красный апельсин", "Мёд"],
+          description: "Взрывной микролот со станции Киору из серии анаэробных дрипов: тропическая сочность маракуйи и кенийских ягод.",
+          balance: { acidity: 5, sweetness: 5, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Серия Анаэробных дрипов",
+          recipe: "Пролить 180 мл воды (92–93°C) в 3 вливания."
+        },
+        {
+          title: "Дрип-кофе Эрмитаж СПб (Купаж)",
+          country: "Бразилия / Эфиопия / Колумбия",
+          region: "Авторский петербургский купаж",
+          process: "Натуральная и мытая",
+          altitude: "1200–2000 м",
+          variety: "Бурбон, Катурра, Хейрлум",
+          roast: "Дрипы (Коллекция Эрмитаж)",
+          qScore: "87.0",
+          descriptors: ["Тёмный шоколад", "Печёное яблоко", "Миндаль", "Бергамот"],
+          description: "Специальный выпуск для Государственного Эрмитажа: благородный петербургский вкус с нотами шоколада, миндаля и бергамота.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Коллекция Эрмитаж",
+          recipe: "Пролить 180–200 мл воды (93–95°C) в 3 вливания."
+        }
+      ],
+
+      "Эрмитаж": [
+        {
+          title: "Эрмитаж: Эфиопия Челбеса",
+          country: "Эфиопия",
+          region: "Гедеб, Челбеса (Иргачеффе)",
+          process: "Мытая",
+          altitude: "2050–2200 м",
+          variety: "Эфиопское наследие (Heirloom)",
+          roast: "Дрипы (Коллекция Эрмитаж)",
+          qScore: "88.5",
+          descriptors: ["Жасмин", "Бергамот", "Белый персик", "Цветочный мёд"],
+          description: "Высокогорный лот из Челбесы для коллекции Государственного Эрмитажа: утончённый аромат белых цветов, бергамота и спелого персика.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Специальная серия буше × Эрмитаж",
+          recipe: "Пролить 180–200 мл воды (93–95°C)."
+        },
+        {
+          title: "Эрмитаж: Колумбия Кастильо",
+          country: "Колумбия",
+          region: "Уила / Толима",
+          process: "Мытая",
+          altitude: "1800 м",
+          variety: "Кастильо (Castillo)",
+          roast: "Дрипы (Коллекция Эрмитаж)",
+          qScore: "87.5",
+          descriptors: ["Красное яблоко", "Карамель", "Мандарин", "Молочный шоколад"],
+          description: "Гармоничный, классически выверенный колумбийский Кастильо с сочной фруктовой сладостью и карамельным послевкусием.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Специальная серия буше × Эрмитаж",
+          recipe: "Пролить 180–200 мл воды (93–95°C)."
+        },
+        {
+          title: "Эрмитаж: Индонезия Суматра Гайо",
+          country: "Индонезия",
+          region: "Суматра, плато Гайо (Ачех)",
+          process: "Вет-халл",
+          altitude: "1550 м",
+          variety: "Типика, Катимор",
+          roast: "Дрипы (Коллекция Эрмитаж)",
+          qScore: "86.75",
+          descriptors: ["Тёмный шоколад", "Кардамон", "Кедр", "Чернослив"],
+          description: "Глубокий, пряный восточный профиль с плотным телом и оттенками специй, тёмного шоколада и чернослива.",
+          balance: { acidity: 2, sweetness: 4, bitterness: 3 },
+          shelfLife: "6 месяцев",
+          status: "Специальная серия буше × Эрмитаж",
+          recipe: "Пролить 180 мл воды (92–94°C)."
+        },
+        {
+          title: "Эрмитаж: Кения Киарагана АБ",
+          country: "Кения",
+          region: "Кириньяга (станция Киарагана)",
+          process: "Мытая",
+          altitude: "1900 м",
+          variety: "SL28, SL34",
+          roast: "Дрипы (Коллекция Эрмитаж)",
+          qScore: "88.25",
+          descriptors: ["Чёрная смородина", "Красный апельсин", "Шиповник", "Брусника"],
+          description: "Яркий, выразительный кенийский лот со станции Киарагана с искристой ягодной кислотностью и долгим винным послевкусием.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Специальная серия буше × Эрмитаж",
+          recipe: "Пролить 190 мл воды (94–96°C)."
+        },
+        {
+          title: "Эрмитаж: Китай Юньнань",
+          country: "Китай",
+          region: "Юньнань, Пуэр / Баошань",
+          process: "Натуральная / Анаэробная",
+          altitude: "1650 м",
+          variety: "Катимор, Бурбон",
+          roast: "Дрипы (Коллекция Эрмитаж)",
+          qScore: "87.25",
+          descriptors: ["Спелая слива", "Молочный улун", "Какао", "Сушёный инжир"],
+          description: "Редкий спешелти-лот из провинции Юньнань с бархатной сладостью сливы, инжира и нотами чая улун.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Специальная серия буше × Эрмитаж",
+          recipe: "Пролить 180 мл воды (92–94°C)."
+        },
+        {
+          title: "Эрмитаж: Санкт-Петербург Примитиво",
+          country: "Колумбия (Экспериментальный лот СПб)",
+          region: "Уила",
+          process: "Натуральная ферментация",
+          altitude: "1800 м",
+          variety: "Примитиво (Primitivo)",
+          roast: "Дрипы (Коллекция Эрмитаж)",
+          qScore: "88.25",
+          descriptors: ["Вишня в шоколаде", "Ежевика", "Красный виноград", "Пряности"],
+          description: "Специальный петербургский выпуск коллекции Эрмитаж на основе редкой разновидности Примитиво: глубокий винно-ягодный букет.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Специальная серия буше × Эрмитаж",
+          recipe: "Пролить 180 мл воды (92–93°C)."
+        }
+      ],
+
+      "Кофе в дрип-пакете Колумбия Эксперимент": [
+        {
+          title: "Колумбия Эксперимент: Мандела (Дрип-пакет)",
+          country: "Колумбия",
+          region: "Уила / Толима",
+          process: "Экспериментальная анаэробная ферментация",
+          altitude: "1850 м",
+          variety: "Мандела (Mandela)",
+          roast: "Дрипы (Эксперимент)",
+          qScore: "88.75",
+          descriptors: ["Маракуйя", "Спелое манго", "Клубничный мусс", "Какао-нибс"],
+          description: "Редкая разновидность Мандела экспериментальной обработки: взрывной тропический букет с шелковистой ягодной сладостью.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Экспериментальная серия Колумбия",
+          recipe: "Пролить 180 мл воды (92–93°C) в 3 вливания."
+        },
+        {
+          title: "Колумбия Эксперимент: Кастильо (Дрип-пакет)",
+          country: "Колумбия",
+          region: "Киндио",
+          process: "Термошок / Двойная анаэробная ферментация",
+          altitude: "1750 м",
+          variety: "Кастильо (Castillo)",
+          roast: "Дрипы (Эксперимент)",
+          qScore: "88.25",
+          descriptors: ["Персиковый джем", "Красный апельсин", "Ваниль", "Карамель"],
+          description: "Экспериментальный Кастильо с сочной сладостью персикового конфитюра, красного апельсина и ванильной карамели.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Экспериментальная серия Колумбия",
+          recipe: "Пролить 180 мл воды (92–93°C) в 3 вливания."
+        },
+        {
+          title: "Колумбия Эксперимент: Примитиво (Дрип-пакет)",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Натуральная ферментация с дикими дрожжами",
+          altitude: "1800 м",
+          variety: "Примитиво (Primitivo)",
+          roast: "Дрипы (Эксперимент)",
+          qScore: "88.5",
+          descriptors: ["Вишня в шоколаде", "Ежевика", "Красный виноград", "Пряности"],
+          description: "Глубокий, винный и бархатистый экспериментальный лот с нотами спелой ежевики, вишни и тёмного шоколада.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Экспериментальная серия Колумбия",
+          recipe: "Пролить 180 мл воды (92–93°C) в 3 вливания."
+        }
+      ],
+
+      "Кофе в банке": [
+        {
+          title: "Колумбия Мандела 88+ (Банка 200 г)",
+          country: "Колумбия",
+          region: "Уила, Палестина (ферма Эль Дивисо / Лас Флорес)",
+          process: "Анаэробная натуральная / Термошок",
+          altitude: "1850–1950 м",
+          variety: "Мандела (Mandela)",
+          roast: "Фильтр (88+)",
+          qScore: "88.75",
+          descriptors: ["Маракуйя", "Спелый персик", "Клубника со сливками", "Розовый грейпфрут"],
+          description: "Микролот категории 88+ баллов в герметичной коллекционной банке 200 г. Редкая ботаническая разновидность Мандела с многослойным тропическим и ягодным вкусом.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "120 суток",
+          status: "Коллекционный микролот 88+",
+          recipe: "Воронка V60, Origami, Kalita Wave, аэропресс (60 г/л, 92–93°C)."
+        }
+      ],
+
+      "Астродрипы": [
+        {
+          title: "Овен — Кения (Астродрип)",
+          country: "Кения",
+          region: "Ньери",
+          process: "Мытая",
+          altitude: "1850 м",
+          variety: "SL28, SL34",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "87.5",
+          descriptors: ["Красный грейпфрут", "Чёрная смородина", "Имбирь"],
+          description: "Знак зодиака: Овен (21 марта — 19 апреля). Яркий, энергичный и бескомпромиссный вкус с искристой цитрусовой и ягодной энергией.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Овен",
+          recipe: "Пролить 180–190 мл воды (93–95°C) в 3 вливания."
+        },
+        {
+          title: "Телец — Бразилия (Астродрип)",
+          country: "Бразилия",
+          region: "Серрадо Минейро",
+          process: "Натуральная",
+          altitude: "1200 м",
+          variety: "Жёлтый Бурбон",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "86.0",
+          descriptors: ["Молочный шоколад", "Жареный фундук", "Карамель"],
+          description: "Знак зодиака: Телец (20 апреля — 20 мая). Чувственный, обволакивающий и уютный вкус с богатыми шоколадно-ореховыми нотами.",
+          balance: { acidity: 2, sweetness: 5, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Телец",
+          recipe: "Пролить 180 мл воды (92–94°C) в 3 вливания."
+        },
+        {
+          title: "Близнецы — Колумбия Хани (Астродрип)",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Хани (Honey)",
+          altitude: "1750 м",
+          variety: "Катурра",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "87.0",
+          descriptors: ["Мандарин", "Жёлтое яблоко", "Цветочный мёд"],
+          description: "Знак зодиака: Близнецы (21 мая — 20 июня). Лёгкий, игривый и многогранный профиль, меняющийся от цитрусовой свежести к медовой сладости.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Близнецы",
+          recipe: "Пролить 180–190 мл воды (93°C) в 3 вливания."
+        },
+        {
+          title: "Рак — Гондурас (Астродрип)",
+          country: "Гондурас",
+          region: "Маркала",
+          process: "Мытая",
+          altitude: "1650 м",
+          variety: "Катуаи",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "86.0",
+          descriptors: ["Спелая груша", "Миндальное молоко", "Ваниль"],
+          description: "Знак зодиака: Рак (21 июня — 22 июля). Деликатный, согревающий и мягкий профиль с нотами спелой груши и миндальной сладостью.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Рак",
+          recipe: "Пролить 180 мл воды (92–94°C) в 3 вливания."
+        },
+        {
+          title: "Лев — Колумбия Розовый Бурбон (Астродрип)",
+          country: "Колумбия",
+          region: "Толима",
+          process: "Анаэробная натуральная",
+          altitude: "1800 м",
+          variety: "Розовый Бурбон",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "88.25",
+          descriptors: ["Манго", "Маракуйя", "Апельсиновый ликёр"],
+          description: "Знак зодиака: Лев (23 июля — 22 августа). Роскошный, яркий тропический букет, который невозможно не заметить с первого глотка.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Лев",
+          recipe: "Пролить 180 мл воды (92–93°C) в 3 вливания."
+        },
+        {
+          title: "Дева — Эфиопия Иргачеффе (Астродрип)",
+          country: "Эфиопия",
+          region: "Иргачеффе",
+          process: "Мытая",
+          altitude: "2050 м",
+          variety: "Хейрлум",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "87.75",
+          descriptors: ["Жасмин", "Бергамот", "Белый персик"],
+          description: "Знак зодиака: Дева (23 августа — 22 сентября). Безупречно чистый, прозрачный и структурный профиль с тонкими нотами жасмина и бергамота.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Дева",
+          recipe: "Пролить 180–190 мл воды (94°C) в 3 вливания."
+        },
+        {
+          title: "Весы — Коста-Рика Тарразу (Астродрип)",
+          country: "Коста-Рика",
+          region: "Тарразу",
+          process: "Красный Хани",
+          altitude: "1750 м",
+          variety: "Катурра, Катуаи",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "87.25",
+          descriptors: ["Красное яблоко", "Тростниковая карамель", "Миндаль"],
+          description: "Знак зодиака: Весы (23 сентября — 22 октября). Гармоничное равновесие фруктовой свежести и карамельно-ореховой сладости.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Весы",
+          recipe: "Пролить 180 мл воды (93°C) в 3 вливания."
+        },
+        {
+          title: "Скорпион — Индонезия Суматра (Астродрип)",
+          country: "Индонезия",
+          region: "Суматра, Ачех",
+          process: "Вет-халл",
+          altitude: "1550 м",
+          variety: "Типика",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "86.5",
+          descriptors: ["Горький шоколад", "Вишня в коньяке", "Пряности"],
+          description: "Знак зодиака: Скорпион (23 октября — 21 ноября). Насыщенный, мистический и глубокий профиль с пряными акцентами, вишней и тёмным шоколадом.",
+          balance: { acidity: 2, sweetness: 4, bitterness: 4 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Скорпион",
+          recipe: "Пролить 180 мл воды (92°C) в 3 вливания."
+        },
+        {
+          title: "Стрелец — Уганда Элгон (Астродрип)",
+          country: "Уганда",
+          region: "Элгон",
+          process: "Натуральная",
+          altitude: "1950 м",
+          variety: "SL14, SL28",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "87.0",
+          descriptors: ["Спелая вишня", "Тёмный виноград", "Какао"],
+          description: "Знак зодиака: Стрелец (22 ноября — 21 декабря). Авантюрный, сочный африканский профиль со вкусом спелой вишни, винограда и какао-бобов.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 2 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Стрелец",
+          recipe: "Пролить 180–190 мл воды (93°C) в 3 вливания."
+        },
+        {
+          title: "Козерог — Гватемала Уэуэтенанго (Астродрип)",
+          country: "Гватемала",
+          region: "Уэуэтенанго",
+          process: "Мытая",
+          altitude: "1800 м",
+          variety: "Бурбон",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "86.75",
+          descriptors: ["Тёмный шоколад", "Грецкий орех", "Печёное яблоко"],
+          description: "Знак зодиака: Козерог (22 декабря — 19 января). Благородный, выдержанный и основательный вкус с классической шоколадно-ореховой структурой.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 3 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Козерог",
+          recipe: "Пролить 180 мл воды (93°C) в 3 вливания."
+        },
+        {
+          title: "Водолей — Китай Юньнань (Астродрип)",
+          country: "Китай",
+          region: "Юньнань",
+          process: "Анаэробная натуральная",
+          altitude: "1650 м",
+          variety: "Катимор",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "87.25",
+          descriptors: ["Молочный улун", "Слива", "Маракуйя"],
+          description: "Знак зодиака: Водолей (20 января — 18 февраля). Нестандартный, творческий профиль из Юньнани с чайной лёгкостью улуна и экзотическими фруктами.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Водолей",
+          recipe: "Пролить 180 мл воды (92–93°C) в 3 вливания."
+        },
+        {
+          title: "Рыбы — Руанда Мушаша (Астродрип)",
+          country: "Руанда",
+          region: "Мушаша",
+          process: "Мытая",
+          altitude: "1850 м",
+          variety: "Красный Бурбон",
+          roast: "Астродрипы (Фильтр)",
+          qScore: "87.25",
+          descriptors: ["Гибискус", "Красная смородина", "Тростниковый мёд"],
+          description: "Знак зодиака: Рыбы (19 февраля — 20 марта). Тонкий, поэтичный и акварельный красный бурбон с ягодно-цветочной нежностью.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "6 месяцев",
+          status: "Знак зодиака: Рыбы",
+          recipe: "Пролить 180–190 мл воды (93–94°C) в 3 вливания."
+        }
+      ],
+
+      "Какао и матча": [
+        {
+          title: "Матча Церемониальный / Премиум (Япония)",
+          country: "Япония",
+          region: "Удзи, Киото / Нисио",
+          process: "Затенение 21+ день, пропаривание и перетирание в каменных жерновах",
+          altitude: "300–500 м",
+          variety: "Ябукита, Окумидори, Саэмидори",
+          roast: "Без обжарки (зелёный чай)",
+          qScore: "Premium",
+          descriptors: ["Умами", "Свежая зелень", "Сладкий миндаль", "Сливочность"],
+          description: "Ярко-изумрудный японский порошковый чай первого урожая. Насыщенный бархатистый вкус с благородным умами, естественной сладостью и без терпкой горечи.",
+          balance: { acidity: 1, sweetness: 4, bitterness: 2 },
+          shelfLife: "12 месяцев",
+          status: "Основной ассортимент (Чай / Матча)",
+          recipe: "Усуча: 2 г матчи + 60 мл воды 75–80°C, взбить венчиком тясеном. Матча-латте: 3 г на 200 мл молока."
+        },
+        {
+          title: "Какао-порошок натуральный / алкализованный (Кот-д’Ивуар)",
+          country: "Кот-д’Ивуар",
+          region: "Сан-Педро / Далоа",
+          process: "Ферментация 6 дней, солнечная сушка, тонкий помол (жирность 20–22%)",
+          altitude: "200–400 м",
+          variety: "Форастеро (Forastero)",
+          roast: "Деликатная обжарка какао-бобов",
+          qScore: "Fine Cacao",
+          descriptors: ["Тёмный шоколад", "Брауни", "Фундук", "Лёгкая пряность"],
+          description: "Ароматный какао-порошок с высоким содержанием какао-масла (20–22%) из Кот-д’Ивуара. Даёт густую, бархатистую текстуру и насыщенный вкус горячего шоколада.",
+          balance: { acidity: 2, sweetness: 4, bitterness: 3 },
+          shelfLife: "18 месяцев",
+          status: "Основной ассортимент (Какао)",
+          recipe: "Горячий какао: 18–20 г какао-порошка на 200 мл молока (65–70°C), прогреть паром до глянцевой пенки."
+        }
+      ],
+
+      "Лаб": [
+        {
+          title: "Лаб Эспрессо: Руанда Кизибере Хилл 12",
+          country: "Руанда",
+          region: "Западная провинция, Кизибере Хилл",
+          process: "Анаэробная натуральная ферментация",
+          altitude: "1850 м",
+          variety: "Красный Бурбон",
+          roast: "Эспрессо (Лаб)",
+          qScore: "88.0",
+          descriptors: ["Спелая вишня", "Гранатовый сок", "Тёмный шоколад", "Карамель"],
+          description: "Экспериментальный микролот лаборатории обжарки буше для эспрессо: концентрированная ягодная сладость с шоколадным телом.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 2 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Эспрессо)",
+          recipe: "Лабораторный релиз для эспрессо."
+        },
+        {
+          title: "Лаб Фильтр №1: Колумбия Розовый Бурбон",
+          country: "Колумбия",
+          region: "Уила",
+          process: "Мытая",
+          altitude: "1900 м",
+          variety: "Розовый Бурбон",
+          roast: "Фильтр (Лаб)",
+          qScore: "88.5",
+          descriptors: ["Розовый грейпфрут", "Персик", "Жасмин", "Тростниковый сахар"],
+          description: "Искристый розовый бурбон из лаборатории буше с шелковистой кислотностью и цветочно-персиковым ароматом.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 93–94°C."
+        },
+        {
+          title: "Лаб Фильтр №2: Колумбия Геша",
+          country: "Колумбия",
+          region: "Толима",
+          process: "Мытая",
+          altitude: "1950 м",
+          variety: "Геша (Gesha)",
+          roast: "Фильтр (Лаб)",
+          qScore: "89.25",
+          descriptors: ["Цветы апельсина", "Бергамот", "Манго", "Белый чай"],
+          description: "Высокогорная колумбийская Геша с утончённым парфюмерным букетом флёрдоранжа, бергамота и тропического манго.",
+          balance: { acidity: 5, sweetness: 5, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 93–94°C."
+        },
+        {
+          title: "Лаб Фильтр №3: Колумбия Кофермент Клубника",
+          country: "Колумбия",
+          region: "Киндио",
+          process: "Ферментация с клубничным суслом",
+          altitude: "1750 м",
+          variety: "Катурра",
+          roast: "Фильтр (Лаб)",
+          qScore: "88.5",
+          descriptors: ["Клубничный пломбир", "Белый шоколад", "Красный апельсин"],
+          description: "Яркий экспериментальный лот с выраженным ароматом свежей садовой клубники и сливочной сладостью.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 92°C."
+        },
+        {
+          title: "Лаб Фильтр №4: Индонезия Ачех Анаэробная",
+          country: "Индонезия",
+          region: "Суматра, Ачех",
+          process: "Анаэробная натуральная",
+          altitude: "1600 м",
+          variety: "Типика, Абиссиния",
+          roast: "Фильтр (Лаб)",
+          qScore: "87.75",
+          descriptors: ["Тёмная слива", "Ром", "Какао-нибс", "Корица"],
+          description: "Необычная для Суматры фруктово-винная чашка с нотами спелой сливы, пряностей и какао.",
+          balance: { acidity: 3, sweetness: 5, bitterness: 2 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 92–93°C."
+        },
+        {
+          title: "Лаб Фильтр №5: Индонезия Флорес Баджава",
+          country: "Индонезия",
+          region: "о. Флорес, Баджава",
+          process: "Мытая",
+          altitude: "1550 м",
+          variety: "S795, Картика",
+          roast: "Фильтр (Лаб)",
+          qScore: "87.0",
+          descriptors: ["Красное яблоко", "Мёд", "Молочный шоколад", "Кардамон"],
+          description: "Чистый вулканический лот с острова Флорес с деликатными пряностями и медово-яблочной сладостью.",
+          balance: { acidity: 3, sweetness: 4, bitterness: 2 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 93°C."
+        },
+        {
+          title: "Лаб Фильтр №6: Уганда Рувензори Хани",
+          country: "Уганда",
+          region: "Горы Рувензори",
+          process: "Хани (Honey)",
+          altitude: "1900 м",
+          variety: "SL14, SL28",
+          roast: "Фильтр (Лаб)",
+          qScore: "87.5",
+          descriptors: ["Спелый инжир", "Красная смородина", "Тростниковый сахар"],
+          description: "Сладкий и сочный лот с Лунных гор Рувензори с нотами инжира и красных ягод.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 93°C."
+        },
+        {
+          title: "Лаб Фильтр №7: Кения Кириньяга Пиберри",
+          country: "Кения",
+          region: "Кириньяга",
+          process: "Мытая (Пиберри)",
+          altitude: "1900 м",
+          variety: "SL28, SL34 (Peaberry)",
+          roast: "Фильтр (Лаб)",
+          qScore: "88.5",
+          descriptors: ["Красная смородина", "Лайм", "Шиповник", "Тростниковый мёд"],
+          description: "Концентрированный кенийский пиберри с искристой цитрусово-ягодной кислотностью и долгим сладким финишем.",
+          balance: { acidity: 5, sweetness: 4, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 94°C."
+        },
+        {
+          title: "Лаб Фильтр №8: Китай Юньнань Дрожжевая ферментация",
+          country: "Китай",
+          region: "Юньнань, Пуэр",
+          process: "Ферментация с винными дрожжами",
+          altitude: "1700 м",
+          variety: "Катимор",
+          roast: "Фильтр (Лаб)",
+          qScore: "87.75",
+          descriptors: ["Личи", "Белый виноград", "Жасминовый чай", "Мёд"],
+          description: "Изящный азиатский микролот с ароматом личи, мускатного винограда и зелёного чая с жасмином.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 92–93°C."
+        },
+        {
+          title: "Лаб Фильтр №9: Перу Кахамарка",
+          country: "Перу",
+          region: "Кахамарка",
+          process: "Мытая",
+          altitude: "1850 м",
+          variety: "Катурра, Бурбон, Типика",
+          roast: "Фильтр (Лаб)",
+          qScore: "87.5",
+          descriptors: ["Жёлтый персик", "Карамель", "Лайм", "Миндаль"],
+          description: "Сбалансированный высокогорный перуанский кофе с нежной косточковой сладостью и чистым послевкусием.",
+          balance: { acidity: 4, sweetness: 4, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 93°C."
+        },
+        {
+          title: "Лаб Фильтр №10: Перу Уабаль Натуральная",
+          country: "Перу",
+          region: "Кахамарка, Уабаль",
+          process: "Натуральная",
+          altitude: "1800 м",
+          variety: "Катурра, Паче",
+          roast: "Фильтр (Лаб)",
+          qScore: "88.0",
+          descriptors: ["Спелая черешня", "Молочный шоколад", "Мандарин"],
+          description: "Сочный натуральный лот из Уабаля с яркой сладостью черешни, мандарина и сливочного шоколада.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 92–93°C."
+        },
+        {
+          title: "Лаб Фильтр №11: Руанда Ньямашеке Хани",
+          country: "Руанда",
+          region: "Ньямашеке, озеро Киву",
+          process: "Хани (Honey)",
+          altitude: "1850 м",
+          variety: "Красный Бурбон",
+          roast: "Фильтр (Лаб)",
+          qScore: "87.75",
+          descriptors: ["Абрикос", "Красное яблоко", "Гибискус", "Мёд"],
+          description: "Медовый красный бурбон с берегов озера Киву: шелковистая текстура, ноты абрикоса и цветочного мёда.",
+          balance: { acidity: 4, sweetness: 5, bitterness: 1 },
+          shelfLife: "45 суток",
+          status: "Лаборатория обжарки буше (Фильтр)",
+          recipe: "V60 / Origami: 60 г/л, 93°C."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ГИБКИЙ ПАРСЕР ДАННЫХ ИЗ GOOGLE APPS SCRIPT
+    // =========================================================================
+    const state = {
+      sheetsMap: {},
+      allProducts: [],
+      activeSheet: 'all',
+      searchQuery: '',
+      isSynced: false,
+      updatedAt: null
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(title, sub = '', isError = false) {
+      const toast = document.getElementById('toast');
+      const iconEl = document.getElementById('toast-icon');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-sub').textContent = sub;
+
+      iconEl.textContent = isError ? '!' : '✓';
+      iconEl.className = isError
+        ? 'w-6 h-6 rounded-full bg-red-500 flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5'
+        : 'w-6 h-6 rounded-full bg-caramel-500 flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5';
+
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, isError ? 4800 : 3000);
+    }
+
+    /**
+     * Нормализует ключ поля: убирает двоеточия и пробелы в конце, переводит в нижний регистр.
+     */
+    function cleanFieldKey(k) {
+      let s = String(k || '').trim();
+      while (s.endsWith(':') || s.endsWith('：')) {
+        s = s.slice(0, -1).trim();
+      }
+      return s.toLowerCase();
+    }
+
+    function pickField(rawObj, candidateKeys, fallback = '') {
+      if (!rawObj || typeof rawObj !== 'object') return fallback;
+
+      const lookup = {};
+      Object.keys(rawObj).forEach(k => {
+        const ck = cleanFieldKey(k);
+        const val = rawObj[k];
+        if (ck && val !== undefined && val !== null && String(val).trim() !== '') {
+          lookup[ck] = String(val).trim();
+        }
+      });
+
+      for (const cand of candidateKeys) {
+        const cc = cleanFieldKey(cand);
+        if (lookup[cc] !== undefined) {
+          return lookup[cc];
+        }
+      }
+      return fallback;
+    }
+
+    function normalizeProductCard(rawItem, sheetName, index) {
+      const title = pickField(rawItem, [
+        'title', 'название', 'сорт', 'лот', 'сорт/лот', 'кофе', 'позиция', 'наименование'
+      ], `Позиция #${index + 1}`);
+
+      const country = pickField(rawItem, ['country', 'страна', 'происхождение'], '—');
+      const region = pickField(rawItem, ['region', 'регион', 'ферма', 'станция', 'терруар'], '—');
+      const process = pickField(rawItem, ['process', 'метод обработки', 'обработка'], '—');
+      const altitude = pickField(rawItem, ['altitude', 'высота', 'высота произрастания'], '—');
+      const variety = pickField(rawItem, ['variety', 'разновидность', 'ботанический вид'], '—');
+      const qScore = pickField(rawItem, ['qScore', 'q-оценка', 'q оценка', 'оценка', 'балл', 'sca'], '—');
+      const shelfLife = pickField(rawItem, ['shelfLife', 'срок реализации', 'срок годности', 'срок'], '');
+      const status = pickField(rawItem, ['status', 'статус'], '');
+      const zodiac = pickField(rawItem, ['zodiac', 'знаки зодиака', 'знак зодиака'], '');
+      const recipeRaw = pickField(rawItem, ['recipe', 'рецепт', 'рекомендации', 'приготовление'], '');
+      const balanceRaw = pickField(rawItem, ['balance', 'баланс', 'баланс вкуса'], '');
+
+      const rawDesc = pickField(rawItem, [
+        'description', 'описание', 'описания', 'дескрипторы', 'вкус', 'вкусовой профиль', 'ноты'
+      ], '');
+
+      // Определяем профиль обжарки / формат
+      let roast = pickField(rawItem, ['roast', 'обжарка', 'профиль обжарки', 'тип обжарки'], '');
+      if (!roast) {
+        const lowerS = sheetName.toLowerCase();
+        if (lowerS.includes('капсул')) roast = 'Капсулы';
+        else if (lowerS.includes('дрип') || lowerS.includes('эрмитаж') || lowerS.includes('астродрип')) roast = 'Дрипы';
+        else if (lowerS.includes('фильтр') || lowerS.includes('лаб')) roast = 'Фильтр';
+        else if (lowerS.includes('какао') || lowerS.includes('матча')) roast = 'Чай / Какао';
+        else roast = 'Эспрессо';
+      }
+
+      // Дескрипторы
+      let descriptors = [];
+      if (Array.isArray(rawItem.descriptors) && rawItem.descriptors.length > 0) {
+        descriptors = rawItem.descriptors.map(d => String(d).trim()).filter(Boolean);
+      } else if (rawDesc) {
+        descriptors = rawDesc
+          .split(/[,;/•\n]+/)
+          .map(s => s.trim())
+          .filter(s => s.length > 1 && s.length < 48)
+          .slice(0, 6);
+      }
+      if (descriptors.length === 0) {
+        descriptors = ['Сбалансированный профиль'];
+      }
+
+      // Баланс вкуса (1..5)
+      let balance = { acidity: 3, sweetness: 4, bitterness: 2 };
+      if (rawItem.balance && typeof rawItem.balance === 'object') {
+        balance = {
+          acidity: Math.min(5, Math.max(1, Number(rawItem.balance.acidity) || 3)),
+          sweetness: Math.min(5, Math.max(1, Number(rawItem.balance.sweetness) || 4)),
+          bitterness: Math.min(5, Math.max(1, Number(rawItem.balance.bitterness) || 2))
+        };
+      } else if (balanceRaw) {
+        const acidMatch = balanceRaw.match(/кислотн[^\d]*(\d(?:[.,]\d)?)/i);
+        const sweetMatch = balanceRaw.match(/сладост[^\d]*(\d(?:[.,]\d)?)/i);
+        const bitterMatch = balanceRaw.match(/(?:гореч|плотност|тел)[^\d]*(\d(?:[.,]\d)?)/i);
+        if (acidMatch) balance.acidity = Math.min(5, Math.max(1, Math.round(parseFloat(acidMatch[1].replace(',', '.')))));
+        if (sweetMatch) balance.sweetness = Math.min(5, Math.max(1, Math.round(parseFloat(sweetMatch[1].replace(',', '.')))));
+        if (bitterMatch) balance.bitterness = Math.min(5, Math.max(1, Math.round(parseFloat(bitterMatch[1].replace(',', '.')))));
+      }
+
+      const recipeParts = [
+        zodiac ? `Знак зодиака: ${zodiac}` : '',
+        status ? `Статус: ${status}` : '',
+        shelfLife ? `Срок реализации: ${shelfLife}` : '',
+        recipeRaw
+      ].filter(Boolean);
+
+      return {
+        id: rawItem.id || `${sheetName}-${index}-${title}`.toLowerCase().replace(/[^a-zа-я0-9]+/gi, '-'),
+        sheetName,
+        title,
+        country,
+        region,
+        process,
+        altitude,
+        variety,
+        roast,
+        qScore,
+        descriptors,
+        description: rawDesc || descriptors.join(', '),
+        balance,
+        shelfLife,
+        status,
+        zodiac,
+        recipe: recipeParts.join(' • ')
+      };
+    }
+
+    /**
+     * Загружает и индексирует словарь листов в состояние приложения.
+     */
+    function applySheetsData(rawSheets, isSynced = false, updatedAtIso = null) {
+      const cleanMap = {};
+      const flatList = [];
+
+      Object.keys(rawSheets || {}).forEach(sheetName => {
+        if (isForbiddenSheet(sheetName)) return;
+
+        const items = rawSheets[sheetName];
+        if (!Array.isArray(items) || items.length === 0) return;
+
+        cleanMap[sheetName] = items.map((item, idx) => {
+          const ready = item && Array.isArray(item.descriptors) && item.balance && typeof item.title === 'string'
+            ? { ...item, sheetName }
+            : normalizeProductCard(item, sheetName, idx);
+          flatList.push(ready);
+          return ready;
+        });
+      });
+
+      state.sheetsMap = cleanMap;
+      state.allProducts = flatList;
+      state.isSynced = isSynced;
+      state.updatedAt = updatedAtIso;
+
+      if (state.activeSheet !== 'all' && !state.sheetsMap[state.activeSheet]) {
+        state.activeSheet = 'all';
+      }
+
+      updateHeaderAndStatus();
+      renderSheetTabs();
+      renderCards();
+    }
+
+    function formatDateRu(isoOrDate) {
+      const d = isoOrDate ? new Date(isoOrDate) : new Date();
+      if (isNaN(d.getTime())) return '—';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function updateHeaderAndStatus() {
+      const statusText = document.getElementById('sync-status-text');
+      const syncDot = document.getElementById('sync-dot');
+      const headerSubtitle = document.getElementById('header-subtitle');
+      const sectionsCount = Object.keys(state.sheetsMap).length;
+
+      headerSubtitle.textContent = `Актуальная матрица продукции • ${sectionsCount} активных разделов`;
+
+      if (state.isSynced && state.updatedAt) {
+        statusText.textContent = `Обновлено: ${formatDateRu(state.updatedAt)}`;
+        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+      } else {
+        statusText.textContent = 'Обновлено: —';
+        syncDot.className = 'w-2 h-2 rounded-full bg-caramel-400 shrink-0';
+      }
+    }
+
+    // =========================================================================
+    // 4. СИНХРОНИЗАЦИЯ С GOOGLE APPS SCRIPT (КАНАЛ 1: FETCH, КАНАЛ 2: JSONP)
+    // =========================================================================
+    function extractSheetsFromApiResponse(payload) {
+      if (!payload || typeof payload !== 'object') return null;
+      if (payload.sheets && typeof payload.sheets === 'object' && !Array.isArray(payload.sheets)) {
+        return payload.sheets;
+      }
+      // На случай, если объект листов пришёл на верхнем уровне
+      const direct = {};
+      Object.keys(payload).forEach(k => {
+        if (k !== 'updatedAt' && Array.isArray(payload[k])) {
+          direct[k] = payload[k];
+        }
+      });
+      return Object.keys(direct).length > 0 ? direct : null;
+    }
+
+    /**
+     * Канал 1: Простой GET-запрос fetch() без кастомных заголовков (без CORS preflight OPTIONS).
+     */
+    async function fetchViaSimpleGet() {
+      const url = `${GAS_WEBAPP_URL}?_ts=${Date.now()}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow',
+          credentials: 'omit',
+          signal: controller.signal
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ошибка ${res.status}`);
+        }
+
+        const text = (await res.text()).trim();
+        if (text.startsWith('<!DOCTYPE') || text.startsWith('<html') || text.startsWith('<')) {
+          throw new Error('Apps Script вернул страницу входа вместо JSON (нужен доступ «Все»)');
+        }
+
+        const parsed = JSON.parse(text);
+        const sheetsObj = extractSheetsFromApiResponse(parsed);
+        if (!sheetsObj || Object.keys(sheetsObj).length === 0) {
+          throw new Error('В ответе Apps Script не найдены активные листы');
+        }
+
+        return {
+          sheets: sheetsObj,
+          updatedAt: parsed.updatedAt || new Date().toISOString()
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    /**
+     * Канал 2 (резервный): JSONP через <script src="...?callback=..."> с таймаутом 8 секунд.
+     */
+    function fetchViaJsonp(timeoutMs = 8000) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__busheJsonp_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const script = document.createElement('script');
+        script.src = `${GAS_WEBAPP_URL}?callback=${cbName}&_ts=${Date.now()}`;
+        script.async = true;
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Таймаут JSONP (8 сек)'));
+        }, timeoutMs);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = (payload) => {
+          cleanup();
+          const sheetsObj = extractSheetsFromApiResponse(payload);
+          if (!sheetsObj || Object.keys(sheetsObj).length === 0) {
+            reject(new Error('JSONP вернул пустой список разделов'));
+            return;
+          }
+          resolve({
+            sheets: sheetsObj,
+            updatedAt: (payload && payload.updatedAt) ? payload.updatedAt : new Date().toISOString()
+          });
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Ошибка загрузки скрипта JSONP (проверьте сеть или доступ «Все»)'));
+        };
+
+        document.head.appendChild(script);
+      });
+    }
+
+    async function syncCatalogData(silent = false) {
+      const btn = document.getElementById('sync-btn');
+      const icon = document.getElementById('sync-icon');
+      const label = document.getElementById('sync-btn-label');
+      const errorBanner = document.getElementById('sync-error-banner');
+      const errorReason = document.getElementById('sync-error-reason');
+
+      if (btn.disabled) return;
+
+      btn.disabled = true;
+      icon.classList.add('animate-spin-sync');
+      label.textContent = 'Обновление...';
+
+      let result = null;
+      const errors = [];
+
+      // Канал 1: простой GET fetch
+      try {
+        result = await fetchViaSimpleGet();
+      } catch (e1) {
+        errors.push(e1.message);
+      }
+
+      // Канал 2: резервный JSONP
+      if (!result) {
+        try {
+          result = await fetchViaJsonp(8000);
+        } catch (e2) {
+          errors.push(e2.message);
+        }
+      }
+
+      try {
+        if (result && result.sheets) {
+          errorBanner.classList.add('hidden');
+          const cacheObj = {
+            updatedAt: result.updatedAt,
+            sheets: result.sheets
+          };
+          safeStorage.setItem(STORAGE_KEY, JSON.stringify(cacheObj));
+          applySheetsData(result.sheets, true, result.updatedAt);
+
+          if (!silent) {
+            const countSections = Object.keys(state.sheetsMap).length;
+            showToast(
+              'Данные обновлены',
+              `Загружено разделов: ${countSections}, позиций: ${state.allProducts.length}`
+            );
+          }
+        } else if (!silent) {
+          errorReason.textContent = `Причина: ${errors.join(' • ')}`;
+          errorBanner.classList.remove('hidden');
+          showToast('Ошибка обновления', 'Не удалось получить данные из Google Apps Script', true);
+        }
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove('animate-spin-sync');
+        label.textContent = 'Обновить данные';
+      }
+    }
+
+    // =========================================================================
+    // 5. ФИЛЬТРАЦИЯ И РЕНДЕРИНГ ВКЛАДОК И КАРТОЧЕК
+    // =========================================================================
+    function getFilteredProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return state.allProducts.filter(item => {
+        if (state.activeSheet !== 'all' && item.sheetName !== state.activeSheet) {
+          return false;
+        }
+        if (q) {
+          const haystack = [
+            item.title,
+            item.sheetName,
+            item.country,
+            item.region,
+            item.variety,
+            item.process,
+            item.description,
+            item.recipe,
+            ...(item.descriptors || [])
+          ].join(' ').toLowerCase();
+
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSheetTabs() {
+      const container = document.getElementById('sheet-tabs');
+      const names = Object.keys(state.sheetsMap);
+      const total = state.allProducts.length;
+      const isAll = state.activeSheet === 'all';
+
+      let html = `
+        <button
+          type="button"
+          onclick="selectSheet('all')"
+          class="px-3.5 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 ${
+            isAll
+              ? 'bg-caramel-500 text-white shadow-sm'
+              : 'bg-white hover:bg-cream-200 text-espresso-800 border border-cream-300'
+          }"
+        >
+          <span>Все разделы</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] ${
+            isAll ? 'bg-white/25 text-white' : 'bg-cream-200 text-espresso-700'
+          }">${total}</span>
+        </button>
+      `;
+
+      names.forEach(name => {
+        const count = (state.sheetsMap[name] || []).length;
+        const active = state.activeSheet === name;
+        const encoded = encodeURIComponent(name);
+
+        html += `
+          <button
+            type="button"
+            onclick="selectSheet(decodeURIComponent('${encoded}'))"
+            class="px-3.5 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 shrink-0 ${
+              active
+                ? 'bg-espresso-800 text-cream-50 shadow-sm'
+                : 'bg-white hover:bg-cream-200 text-espresso-700 border border-cream-300'
+            }"
+          >
+            <span>${escapeHtml(name)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] ${
+              active ? 'bg-caramel-500 text-white' : 'bg-cream-200 text-espresso-600'
+            }">${count}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderBalanceBars(balance) {
+      const bars = [
+        { label: 'Кислотность', val: balance.acidity || 3 },
+        { label: 'Сладость', val: balance.sweetness || 4 },
+        { label: 'Горечь / плотность', val: balance.bitterness || 2 }
+      ];
+
+      return bars.map(b => {
+        const segments = [1, 2, 3, 4, 5].map(step => `
+          <span class="h-1.5 flex-1 rounded-full ${step <= b.val ? 'bg-caramel-500' : 'bg-cream-300'}"></span>
+        `).join('');
+
+        return `
+          <div>
+            <div class="flex items-center justify-between text-[10px] text-espresso-600 mb-1">
+              <span class="truncate pr-1">${b.label}</span>
+              <span class="font-bold text-espresso-800 shrink-0">${b.val}/5</span>
+            </div>
+            <div class="flex items-center gap-1">${segments}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCards() {
+      const filtered = getFilteredProducts();
+      const grid = document.getElementById('cards-grid');
+      const emptyState = document.getElementById('empty-state');
+      const desktopCount = document.getElementById('desktop-count');
+      const mobileCount = document.getElementById('mobile-count');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      const bannerTitle = document.getElementById('banner-title');
+      const bannerBadge = document.getElementById('banner-badge');
+      const bannerSubtitle = document.getElementById('banner-subtitle');
+
+      desktopCount.textContent = filtered.length;
+      mobileCount.textContent = filtered.length;
+
+      const hasFilters = state.activeSheet !== 'all' || state.searchQuery.trim() !== '';
+      resetBtn.classList.toggle('hidden', !hasFilters);
+
+      if (state.activeSheet === 'all') {
+        bannerTitle.textContent = 'Все разделы каталога';
+        bannerBadge.textContent = `${Object.keys(state.sheetsMap).length} активных разделов`;
+        bannerSubtitle.textContent = 'Видимые листы таблицы «Описание кофейной продукции буше»';
+      } else {
+        bannerTitle.textContent = state.activeSheet;
+        bannerBadge.textContent = `${(state.sheetsMap[state.activeSheet] || []).length} поз. в разделе`;
+        bannerSubtitle.textContent = 'Активный видимый раздел каталога буше';
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const isTeaOrCacao = item.sheetName.toLowerCase().includes('какао') || item.sheetName.toLowerCase().includes('матча');
+        const qBadgeStyle = isTeaOrCacao
+          ? 'bg-matcha-100 text-matcha-600 border-matcha-600/20'
+          : 'bg-espresso-800 text-caramel-400 border-espresso-700';
+
+        const descriptorsHtml = (item.descriptors || []).map(d => `
+          <span class="px-2.5 py-1 rounded-xl text-xs font-medium bg-caramel-100/85 text-espresso-800 border border-caramel-400/25">
+            ${escapeHtml(d)}
+          </span>
+        `).join('');
+
+        return `
+          <article
+            onclick="openProductModal('${escapeHtml(item.id)}')"
+            style="animation-delay: ${Math.min(idx * 20, 280)}ms"
+            class="card-animate group bg-white border border-cream-300 hover:border-caramel-400 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-card hover:shadow-card-hover transition-all duration-200 cursor-pointer"
+          >
+            <div>
+              <!-- Бейджи категории/листа, профиля обжарки и Q-оценки -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-cream-200 text-espresso-800 line-clamp-1">
+                    ${escapeHtml(item.sheetName)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-cream-100 text-espresso-600 border border-cream-300">
+                    ${escapeHtml(item.roast)}
+                  </span>
+                </div>
+                ${item.qScore && item.qScore !== '—' ? `
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-bold border shrink-0 ${qBadgeStyle}">
+                    ${isTeaOrCacao ? escapeHtml(item.qScore) : 'Q ' + escapeHtml(item.qScore)}
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- Крупный заголовок лота -->
+              <h3 class="text-lg font-bold text-espresso-800 group-hover:text-caramel-600 transition-colors leading-snug">
+                ${escapeHtml(item.title)}
+              </h3>
+
+              <!-- Сетка метаданных: Страна, Регион, Обработка, Разновидность, Высота -->
+              <div class="grid grid-cols-2 gap-2 mt-3.5 text-[11px]">
+                <div class="bg-cream-50 rounded-xl px-2.5 py-1.5 border border-cream-200">
+                  <span class="text-espresso-500 block">Страна / Регион</span>
+                  <span class="font-semibold text-espresso-800 line-clamp-1" title="${escapeHtml(item.country + ' • ' + item.region)}">
+                    ${escapeHtml(item.country)}${item.region && item.region !== '—' ? ' • ' + escapeHtml(item.region) : ''}
+                  </span>
+                </div>
+                <div class="bg-cream-50 rounded-xl px-2.5 py-1.5 border border-cream-200">
+                  <span class="text-espresso-500 block">Обработка</span>
+                  <span class="font-semibold text-espresso-800 line-clamp-1" title="${escapeHtml(item.process)}">
+                    ${escapeHtml(item.process)}
+                  </span>
+                </div>
+                <div class="bg-cream-50 rounded-xl px-2.5 py-1.5 border border-cream-200">
+                  <span class="text-espresso-500 block">Разновидность</span>
+                  <span class="font-semibold text-espresso-800 line-clamp-1" title="${escapeHtml(item.variety)}">
+                    ${escapeHtml(item.variety)}
+                  </span>
+                </div>
+                <div class="bg-cream-50 rounded-xl px-2.5 py-1.5 border border-cream-200">
+                  <span class="text-espresso-500 block">Высота</span>
+                  <span class="font-semibold text-espresso-800 line-clamp-1" title="${escapeHtml(item.altitude)}">
+                    ${escapeHtml(item.altitude)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Теги вкусовых дескрипторов -->
+              <div class="flex flex-wrap gap-1.5 mt-3.5">
+                ${descriptorsHtml}
+              </div>
+
+              <!-- Краткое описание -->
+              <p class="text-xs text-espresso-600 mt-3 leading-relaxed line-clamp-2">
+                ${escapeHtml(item.description)}
+              </p>
+            </div>
+
+            <!-- Нижний блок: визуальные шкалы баланса, рецепт/срок/статус и копирование -->
+            <div class="mt-4 pt-3.5 border-t border-cream-200 space-y-3.5">
+              <div class="grid grid-cols-3 gap-2">
+                ${renderBalanceBars(item.balance)}
+              </div>
+
+              ${item.recipe ? `
+                <div class="bg-cream-100/90 border border-cream-200 rounded-xl px-3 py-2 text-[11px] text-espresso-700 leading-snug line-clamp-2" title="${escapeHtml(item.recipe)}">
+                  ${escapeHtml(item.recipe)}
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[11px] font-medium text-espresso-500 truncate">
+                  ${item.shelfLife ? 'Срок: ' + escapeHtml(item.shelfLife) : 'Нажмите для деталей'}
+                </span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); copyProductDescription('${escapeHtml(item.id)}')"
+                  class="px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-espresso-800 text-espresso-800 hover:text-cream-50 text-xs font-semibold transition-colors shrink-0"
+                >
+                  Копировать описание
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. УПРАВЛЕНИЕ ВКЛАДКАМИ, ПОИСКОМ, МОДАЛЬНЫМ ОКНОМ И КОПИРОВАНИЕМ
+    // =========================================================================
+    function selectSheet(name) {
+      state.activeSheet = name;
+      renderSheetTabs();
+      renderCards();
+    }
+
+    function resetFilters() {
+      state.activeSheet = 'all';
+      state.searchQuery = '';
+      const input = document.getElementById('search-input');
+      input.value = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      renderSheetTabs();
+      renderCards();
+    }
+
+    function formatCopyText(item) {
+      return [
+        `буше — ${item.title}`,
+        `Раздел: ${item.sheetName}`,
+        `Страна / Регион: ${item.country}${item.region && item.region !== '—' ? ' (' + item.region + ')' : ''}`,
+        `Обработка: ${item.process}`,
+        item.variety && item.variety !== '—' ? `Разновидность: ${item.variety}` : '',
+        item.altitude && item.altitude !== '—' ? `Высота: ${item.altitude}` : '',
+        item.qScore && item.qScore !== '—' ? `Оценка: ${item.qScore}` : '',
+        `Дескрипторы: ${(item.descriptors || []).join(', ')}`,
+        '',
+        item.description,
+        item.recipe ? `\n${item.recipe}` : ''
+      ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n').trim();
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    function copyProductDescription(productId) {
+      const item = state.allProducts.find(p => p.id === productId);
+      if (!item) return;
+      copyTextToClipboard(formatCopyText(item));
+      showToast('Скопировано', `Описание «${item.title}» готово для этикетки/обечайки`);
+    }
+
+    function openProductModal(productId) {
+      const item = state.allProducts.find(p => p.id === productId);
+      if (!item) return;
+
+      document.getElementById('modal-sheet').textContent = item.sheetName;
+      document.getElementById('modal-roast').textContent = item.roast;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-origin').textContent =
+        `${item.country}${item.region && item.region !== '—' ? ' • ' + item.region : ''}`;
+
+      const qBox = document.getElementById('modal-qscore-box');
+      if (item.qScore && item.qScore !== '—') {
+        qBox.classList.remove('hidden');
+        document.getElementById('modal-qscore').textContent = item.qScore;
+      } else {
+        qBox.classList.add('hidden');
+      }
+
+      document.getElementById('modal-descriptors').innerHTML = (item.descriptors || []).map(d => `
+        <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-caramel-100 text-espresso-800 border border-caramel-400/30">
+          ${escapeHtml(d)}
+        </span>
+      `).join('');
+
+      document.getElementById('modal-description').textContent = item.description;
+      document.getElementById('modal-balance').innerHTML = renderBalanceBars(item.balance);
+
+      const metaFields = [
+        { label: 'Страна', val: item.country },
+        { label: 'Регион', val: item.region },
+        { label: 'Обработка', val: item.process },
+        { label: 'Разновидность', val: item.variety },
+        { label: 'Высота', val: item.altitude },
+        { label: 'Срок реализации', val: item.shelfLife || 'По стандарту буше' }
+      ];
+
+      document.getElementById('modal-meta-grid').innerHTML = metaFields.map(f => `
+        <div class="bg-white border border-cream-300 rounded-2xl p-3">
+          <div class="text-[10px] uppercase tracking-wider text-espresso-500 font-semibold">${escapeHtml(f.label)}</div>
+          <div class="text-xs font-bold text-espresso-800 mt-1">${escapeHtml(f.val || '—')}</div>
+        </div>
+      `).join('');
+
+      const recipeBox = document.getElementById('modal-recipe-box');
+      if (item.recipe) {
+        recipeBox.classList.remove('hidden');
+        document.getElementById('modal-recipe').textContent = item.recipe;
+      } else {
+        recipeBox.classList.add('hidden');
+      }
+
+      document.getElementById('modal-copy-btn').onclick = () => copyProductDescription(item.id);
+
+      const modal = document.getElementById('product-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('product-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // =========================================================================
+    // 7. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.searchQuery);
+        renderCards();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderCards();
+      });
+
+      // Загружаем из безопасного кэша или мгновенно инициализируем полную вшитую базу
+      let loadedFromCache = false;
+      const rawCache = safeStorage.getItem(STORAGE_KEY);
+      if (rawCache) {
+        try {
+          const parsed = JSON.parse(rawCache);
+          if (parsed && parsed.sheets && Object.keys(parsed.sheets).length > 0) {
+            applySheetsData(parsed.sheets, true, parsed.updatedAt || null);
+            loadedFromCache = true;
+          }
+        } catch (_) {
+          // Игнорируем повреждённый кэш
+        }
+      }
+
+      if (!loadedFromCache) {
+        applySheetsData(BUILTIN_CATALOG, false, null);
+      }
+
+      // Тихая фоновая проверка актуальных данных из таблицы при открытии
+      syncCatalogData(true);
+    });
+  </script>
+</body>
+</html>
