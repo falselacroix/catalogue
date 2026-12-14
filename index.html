@@ -131,7 +131,7 @@
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-2xl bg-espresso-800 text-cream-100 flex items-center justify-center font-serif text-2xl font-bold tracking-tight shadow-sm select-none shrink-0">
-              б
+              б.
             </div>
             <div>
               <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-espresso-800 leading-tight">
@@ -346,11 +346,21 @@
         <!-- Кнопки действий -->
         <div class="pt-1 flex flex-col sm:flex-row gap-3">
           <button
+            id="modal-export-png-btn"
+            type="button"
+            class="py-3.5 px-5 rounded-2xl bg-caramel-500 hover:bg-caramel-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-md"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>⬇ Скачать PNG</span>
+          </button>
+          <button
             id="modal-copy-btn"
             type="button"
             class="flex-1 py-3.5 px-5 rounded-2xl bg-espresso-800 hover:bg-caramel-600 text-cream-50 font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-md"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
             </svg>
             Копировать описание
@@ -2402,15 +2412,25 @@
 
               <div class="flex items-center justify-between gap-2 pt-0.5">
                 <span class="text-[11px] font-medium text-espresso-500 truncate">
-                  ${item.shelfLife ? 'Срок: ' + escapeHtml(item.shelfLife) : 'Нажмите для деталей'}
+                  ${item.shelfLife ? 'Срок: ' + escapeHtml(item.shelfLife) : 'Детали'}
                 </span>
-                <button
-                  type="button"
-                  onclick="event.stopPropagation(); copyProductDescription('${escapeHtml(item.id)}')"
-                  class="px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-espresso-800 text-espresso-800 hover:text-cream-50 text-xs font-semibold transition-colors shrink-0"
-                >
-                  Копировать описание
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); exportProductPng('${escapeHtml(item.id)}', this)"
+                    class="px-2.5 py-1.5 rounded-xl bg-caramel-100 hover:bg-caramel-500 text-caramel-600 hover:text-white border border-caramel-400/30 text-xs font-semibold transition-colors flex items-center gap-1"
+                    title="Скачать карточку в формате PNG (Retina)"
+                  >
+                    <span>⬇ PNG</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); copyProductDescription('${escapeHtml(item.id)}')"
+                    class="px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-espresso-800 text-espresso-800 hover:text-cream-50 text-xs font-semibold transition-colors"
+                  >
+                    Копировать
+                  </button>
+                </div>
               </div>
             </div>
           </article>
@@ -2532,12 +2552,481 @@
         recipeBox.classList.add('hidden');
       }
 
+      const modalPngBtn = document.getElementById('modal-export-png-btn');
+      modalPngBtn.innerHTML = `
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>⬇ Скачать PNG</span>
+      `;
+      modalPngBtn.onclick = () => exportProductPng(item.id, modalPngBtn, true);
+
       document.getElementById('modal-copy-btn').onclick = () => copyProductDescription(item.id);
 
       const modal = document.getElementById('product-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
+    }
+
+    // =========================================================================
+    // 6.5. ГЕНЕРАТОР ПРЕЗЕНТАЦИОННЫХ КАРТОЧЕК В ФОРМАТЕ PNG (HTML5 CANVAS 3X)
+    // =========================================================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const clean = String(text || '').trim();
+      if (!clean) return [];
+      const paragraphs = clean.split(/\r?\n/);
+      const result = [];
+
+      paragraphs.forEach(para => {
+        const words = para.split(/\s+/).filter(Boolean);
+        if (words.length === 0) return;
+        let current = words[0];
+
+        for (let i = 1; i < words.length; i++) {
+          const testLine = current + ' ' + words[i];
+          if (ctx.measureText(testLine).width <= maxWidth) {
+            current = testLine;
+          } else {
+            result.push(current);
+            current = words[i];
+          }
+        }
+        result.push(current);
+      });
+
+      return result;
+    }
+
+    function buildSafePngFilename(title) {
+      const clean = String(title || 'Карточка продукта')
+        .replace(/[\\/:*?"<>|]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return `буше - ${clean}.png`;
+    }
+
+    function renderProductCardCanvas(item) {
+      const scale = 3; // Retina 3x для чёткой печати и презентаций
+      const cardW = 680;
+      const pad = 42;
+      const innerW = cardW - pad * 2;
+
+      // Временный контекст для точного расчёта высоты всех текстовых блоков
+      const measureCanvas = document.createElement('canvas');
+      const mCtx = measureCanvas.getContext('2d');
+
+      const fontSans = 'Manrope, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      const fontSerif = '"Cormorant Garamond", Georgia, serif';
+
+      // 1. Заголовок
+      mCtx.font = `800 28px ${fontSans}`;
+      const titleLines = wrapCanvasLines(mCtx, item.title, innerW);
+
+      // 2. Подзаголовок (Страна • Регион)
+      const originText = `${item.country}${item.region && item.region !== '—' ? ' • ' + item.region : ''}`;
+      mCtx.font = `600 15px ${fontSans}`;
+      const originLines = wrapCanvasLines(mCtx, originText, innerW);
+
+      // 3. Теги дескрипторов (расчёт переноса по строкам)
+      const descriptors = (item.descriptors && item.descriptors.length > 0)
+        ? item.descriptors
+        : ['Сбалансированный профиль'];
+      mCtx.font = `600 13px ${fontSans}`;
+      const tagRows = [];
+      let currentTagRow = [];
+      let currentRowW = 0;
+      const tagPadX = 14;
+      const tagH = 30;
+      const tagGap = 8;
+
+      descriptors.forEach(tag => {
+        const textW = mCtx.measureText(tag).width;
+        const boxW = textW + tagPadX * 2;
+        if (currentTagRow.length > 0 && currentRowW + tagGap + boxW > innerW) {
+          tagRows.push(currentTagRow);
+          currentTagRow = [{ text: tag, w: boxW }];
+          currentRowW = boxW;
+        } else {
+          currentTagRow.push({ text: tag, w: boxW });
+          currentRowW += (currentRowW > 0 ? tagGap : 0) + boxW;
+        }
+      });
+      if (currentTagRow.length > 0) tagRows.push(currentTagRow);
+
+      // 4. Описание
+      mCtx.font = `400 14px ${fontSans}`;
+      const descLines = wrapCanvasLines(mCtx, item.description, innerW);
+
+      // 5. Сетка метаданных (2 колонки x 2 строки)
+      const metaCells = [
+        { label: 'СТРАНА / РЕГИОН', value: originText || '—' },
+        { label: 'МЕТОД ОБРАБОТКИ', value: item.process || '—' },
+        { label: 'РАЗНОВИДНОСТЬ', value: item.variety || '—' },
+        { label: 'ВЫСОТА ПРОИЗРАСТАНИЯ', value: item.altitude || '—' }
+      ];
+      const cellGap = 12;
+      const cellW = (innerW - cellGap) / 2;
+      mCtx.font = `700 13px ${fontSans}`;
+      const metaRowsHeights = [0, 0];
+      metaCells.forEach((cell, i) => {
+        const lines = wrapCanvasLines(mCtx, cell.value, cellW - 28).slice(0, 2);
+        cell.lines = lines.length ? lines : ['—'];
+        const h = 34 + cell.lines.length * 18;
+        const rowIdx = Math.floor(i / 2);
+        if (h > metaRowsHeights[rowIdx]) metaRowsHeights[rowIdx] = h;
+      });
+      const metaGridTotalH = metaRowsHeights[0] + cellGap + metaRowsHeights[1];
+
+      // 6. Рецепт / Срок реализации / Статус
+      const recipeText = item.recipe || (item.shelfLife ? `Срок реализации: ${item.shelfLife}` : '');
+      mCtx.font = `500 13px ${fontSans}`;
+      const recipeLines = recipeText ? wrapCanvasLines(mCtx, recipeText, innerW - 32) : [];
+      const recipeBoxH = recipeLines.length > 0 ? (24 + recipeLines.length * 18) : 0;
+
+      // Суммарная динамическая высота карточки
+      const headerBadgesH = 34;
+      const titleBlockH = titleLines.length * 35;
+      const originBlockH = originLines.length * 21;
+      const tagsBlockH = tagRows.length * tagH + Math.max(0, tagRows.length - 1) * tagGap;
+      const descBlockH = descLines.length > 0 ? (descLines.length * 21) : 0;
+      const balanceBlockH = 74;
+      const footerH = 44;
+
+      const totalH =
+        pad +
+        headerBadgesH + 20 +
+        titleBlockH + 8 +
+        originBlockH + 22 +
+        tagsBlockH + 20 +
+        (descBlockH > 0 ? descBlockH + 22 : 0) +
+        metaGridTotalH + 22 +
+        balanceBlockH +
+        (recipeBoxH > 0 ? 18 + recipeBoxH : 0) +
+        24 + footerH +
+        pad;
+
+      // Создаём финальный Canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = cardW * scale;
+      canvas.height = Math.ceil(totalH) * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Фон карточки (#FAF7F2) + внешняя рамка (#E5DDD0)
+      drawRoundRect(ctx, 0.5, 0.5, cardW - 1, totalH - 1, 28);
+      ctx.fillStyle = '#FAF7F2';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#E5DDD0';
+      ctx.stroke();
+
+      // Декоративная верхняя акцентная полоска (#C87D4B)
+      ctx.save();
+      drawRoundRect(ctx, 0.5, 0.5, cardW - 1, totalH - 1, 28);
+      ctx.clip();
+      ctx.fillStyle = '#C87D4B';
+      ctx.fillRect(0, 0, cardW, 6);
+      ctx.restore();
+
+      let y = pad;
+
+      // --- ШАПКА КАРТОЧКИ: Бейдж листа, профиля и Q-оценки ---
+      const isTeaOrCacao = item.sheetName.toLowerCase().includes('какао') || item.sheetName.toLowerCase().includes('матча');
+      const hasQScore = item.qScore && item.qScore !== '—';
+
+      let qBadgeW = 0;
+      const qLabel = hasQScore ? (isTeaOrCacao ? String(item.qScore) : `Q ${item.qScore}`) : '';
+      if (hasQScore) {
+        ctx.font = `800 13px ${fontSans}`;
+        qBadgeW = ctx.measureText(qLabel).width + 26;
+        drawRoundRect(ctx, cardW - pad - qBadgeW, y, qBadgeW, 32, 12);
+        ctx.fillStyle = isTeaOrCacao ? '#E9EFE6' : '#231F20';
+        ctx.fill();
+        ctx.fillStyle = isTeaOrCacao ? '#55704A' : '#DA9565';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(qLabel, cardW - pad - qBadgeW + 13, y + 16.5);
+      }
+
+      const maxLeftBadgesW = innerW - (qBadgeW > 0 ? qBadgeW + 12 : 0);
+      ctx.font = `700 12px ${fontSans}`;
+      let sheetBadgeText = item.sheetName;
+      while (ctx.measureText(sheetBadgeText).width + 24 > maxLeftBadgesW && sheetBadgeText.length > 6) {
+        sheetBadgeText = sheetBadgeText.slice(0, -2) + '…';
+      }
+      const sheetBadgeW = ctx.measureText(sheetBadgeText).width + 24;
+      drawRoundRect(ctx, pad, y, sheetBadgeW, 32, 12);
+      ctx.fillStyle = '#F2ECE1';
+      ctx.fill();
+      ctx.fillStyle = '#231F20';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sheetBadgeText, pad + 12, y + 16.5);
+
+      // Бейдж профиля обжарки (если помещается справа от бейджа листа)
+      if (item.roast) {
+        ctx.font = `600 12px ${fontSans}`;
+        const roastW = ctx.measureText(item.roast).width + 22;
+        if (sheetBadgeW + 8 + roastW <= maxLeftBadgesW) {
+          drawRoundRect(ctx, pad + sheetBadgeW + 8, y, roastW, 32, 12);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#E5DDD0';
+          ctx.stroke();
+          ctx.fillStyle = '#6B625C';
+          ctx.fillText(item.roast, pad + sheetBadgeW + 8 + 11, y + 16.5);
+        }
+      }
+
+      y += headerBadgesH + 20;
+
+      // --- КРУПНЫЙ ЗАГОЛОВОК ЛОТА ---
+      ctx.font = `800 28px ${fontSans}`;
+      ctx.fillStyle = '#231F20';
+      ctx.textBaseline = 'top';
+      titleLines.forEach(line => {
+        ctx.fillText(line, pad, y);
+        y += 35;
+      });
+
+      y += 8;
+
+      // --- СТРАНА • РЕГИОН ---
+      ctx.font = `600 15px ${fontSans}`;
+      ctx.fillStyle = '#B06737';
+      originLines.forEach(line => {
+        ctx.fillText(line, pad, y);
+        y += 21;
+      });
+
+      y += 22;
+
+      // --- ТЕГИ ДЕСКРИПТОРОВ ---
+      ctx.font = `600 13px ${fontSans}`;
+      tagRows.forEach(row => {
+        let tx = pad;
+        row.forEach(tagObj => {
+          drawRoundRect(ctx, tx, y, tagObj.w, tagH, 11);
+          ctx.fillStyle = '#F6E8DD';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(218, 149, 101, 0.45)';
+          ctx.stroke();
+
+          ctx.fillStyle = '#231F20';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tagObj.text, tx + tagPadX, y + tagH / 2 + 0.5);
+          tx += tagObj.w + tagGap;
+        });
+        y += tagH + tagGap;
+      });
+      y -= tagGap;
+      y += 20;
+
+      // --- ОПИСАНИЕ ПРОДУКТА ---
+      if (descLines.length > 0) {
+        ctx.font = `400 14px ${fontSans}`;
+        ctx.fillStyle = '#383234';
+        ctx.textBaseline = 'top';
+        descLines.forEach(line => {
+          ctx.fillText(line, pad, y);
+          y += 21;
+        });
+        y += 22;
+      }
+
+      // --- СЕТКА МЕТАДАННЫХ (2x2) ---
+      metaCells.forEach((cell, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = pad + col * (cellW + cellGap);
+        const cy = y + (row === 0 ? 0 : metaRowsHeights[0] + cellGap);
+        const ch = metaRowsHeights[row];
+
+        drawRoundRect(ctx, cx, cy, cellW, ch, 16);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#E5DDD0';
+        ctx.stroke();
+
+        ctx.font = `700 10px ${fontSans}`;
+        ctx.fillStyle = '#8C827B';
+        ctx.textBaseline = 'top';
+        ctx.fillText(cell.label, cx + 14, cy + 12);
+
+        ctx.font = `700 13px ${fontSans}`;
+        ctx.fillStyle = '#231F20';
+        cell.lines.forEach((l, li) => {
+          ctx.fillText(l, cx + 14, cy + 29 + li * 18);
+        });
+      });
+
+      y += metaGridTotalH + 22;
+
+      // --- ВИЗУАЛЬНЫЕ ШКАЛЫ БАЛАНСА ВКУСА ---
+      drawRoundRect(ctx, pad, y, innerW, balanceBlockH, 18);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#E5DDD0';
+      ctx.stroke();
+
+      const balanceMetrics = [
+        { label: 'Кислотность', val: item.balance?.acidity || 3 },
+        { label: 'Сладость', val: item.balance?.sweetness || 4 },
+        { label: 'Плотность / горечь', val: item.balance?.bitterness || 2 }
+      ];
+      const metricColW = (innerW - 36 - 32) / 3;
+      balanceMetrics.forEach((m, mi) => {
+        const mx = pad + 18 + mi * (metricColW + 16);
+        const my = y + 15;
+
+        ctx.font = `600 11px ${fontSans}`;
+        ctx.fillStyle = '#6B625C';
+        ctx.textBaseline = 'top';
+        ctx.fillText(m.label, mx, my);
+
+        const scoreStr = `${m.val}/5`;
+        ctx.font = `800 11px ${fontSans}`;
+        ctx.fillStyle = '#231F20';
+        const sw = ctx.measureText(scoreStr).width;
+        ctx.fillText(scoreStr, mx + metricColW - sw, my);
+
+        // 5 сегментов шкалы
+        const segGap = 4;
+        const segW = (metricColW - segGap * 4) / 5;
+        for (let step = 1; step <= 5; step++) {
+          drawRoundRect(ctx, mx + (step - 1) * (segW + segGap), my + 22, segW, 7, 3.5);
+          ctx.fillStyle = step <= m.val ? '#C87D4B' : '#E5DDD0';
+          ctx.fill();
+        }
+      });
+
+      y += balanceBlockH;
+
+      // --- РЕЦЕПТ / СРОК / СТАТУС ---
+      if (recipeBoxH > 0) {
+        y += 18;
+        drawRoundRect(ctx, pad, y, innerW, recipeBoxH, 16);
+        ctx.fillStyle = '#F6E8DD';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(200, 125, 75, 0.35)';
+        ctx.stroke();
+
+        ctx.font = `600 13px ${fontSans}`;
+        ctx.fillStyle = '#231F20';
+        ctx.textBaseline = 'top';
+        recipeLines.forEach((line, li) => {
+          ctx.fillText(line, pad + 16, y + 13 + li * 18);
+        });
+        y += recipeBoxH;
+      }
+
+      // --- ФИРМЕННЫЙ ПОДВАЛ «буше» ---
+      y += 24;
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(cardW - pad, y);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#E5DDD0';
+      ctx.stroke();
+
+      y += 14;
+      // Фирменный квадрат «б.»
+      drawRoundRect(ctx, pad, y, 30, 30, 9);
+      ctx.fillStyle = '#231F20';
+      ctx.fill();
+      ctx.font = `700 18px ${fontSerif}`;
+      ctx.fillStyle = '#FAF7F2';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('б.', pad + 8.5, y + 15.5);
+
+      ctx.font = `700 15px ${fontSans}`;
+      ctx.fillStyle = '#231F20';
+      ctx.fillText('буше', pad + 40, y + 15.5);
+
+      const rightCaption = item.shelfLife
+        ? `Срок реализации: ${item.shelfLife} • Кофейная карта буше`
+        : 'Кофейная карта буше';
+      ctx.font = `500 12px ${fontSans}`;
+      ctx.fillStyle = '#8C827B';
+      const capW = ctx.measureText(rightCaption).width;
+      ctx.fillText(rightCaption, cardW - pad - capW, y + 15.5);
+
+      return canvas;
+    }
+
+    async function exportProductPng(productId, btnEl = null, isModalBtn = false) {
+      const item = state.allProducts.find(p => p.id === productId);
+      if (!item) return;
+
+      try {
+        // Ждём загрузки подключённых веб-шрифтов перед отрисовкой Canvas
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const canvas = renderProductCardCanvas(item);
+        const filename = buildSafePngFilename(item.title);
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            // Запасной способ через DataURL
+            const dataUrl = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          } else {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }
+
+          // Визуальное подтверждение на самой кнопке на 1.5 секунды
+          if (btnEl) {
+            const originalHtml = btnEl.innerHTML;
+            const originalClass = btnEl.className;
+            btnEl.innerHTML = isModalBtn
+              ? '<span>✓ PNG сохранён</span>'
+              : '<span>✓ PNG</span>';
+            btnEl.className = isModalBtn
+              ? 'py-3.5 px-5 rounded-2xl bg-matcha-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-md'
+              : 'px-2.5 py-1.5 rounded-xl bg-matcha-100 text-matcha-600 border border-matcha-600/30 text-xs font-semibold transition-colors flex items-center gap-1';
+
+            clearTimeout(btnEl.__pngTimer);
+            btnEl.__pngTimer = setTimeout(() => {
+              btnEl.innerHTML = originalHtml;
+              btnEl.className = originalClass;
+            }, 1500);
+          }
+
+          showToast('PNG сохранён', `Файл «${filename}» загружен в высоком качестве`);
+        }, 'image/png');
+      } catch (err) {
+        console.error('Ошибка экспорта PNG:', err);
+        showToast('Ошибка экспорта PNG', 'Не удалось сформировать изображение карточки', true);
+      }
     }
 
     function closeModal() {
